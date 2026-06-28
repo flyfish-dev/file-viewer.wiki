@@ -223,7 +223,7 @@ const options = {
 | `pdf.thumbnails` | 页面列表是否显示真实页面缩略图，默认 `false`；开启后只对可见页懒渲染缩略图，避免大 PDF 一次性生成所有 canvas |
 | `pdf.rangeChunkSize` | PDF.js Range 请求分片大小，默认 64KB；仅在文件服务支持 Range 时生效 |
 | `pdf.withCredentials` | PDF.js URL 读取是否携带浏览器凭据，默认 `false` |
-| `pdf.workerUrl` | 自托管 PDF.js Worker 地址。默认从站点根路径加载 `/vendor/pdf/pdf.worker.mjs`，避免 Vue Router / React Router 深层路由把 worker 解析到错误目录；子路径或独立静态域部署时请显式传入绝对 URL |
+| `pdf.workerUrl` | 自托管 PDF.js Worker 地址。默认先从站点根路径探测 `/vendor/pdf/pdf.worker.mjs`，可用时使用真实 Worker；资源不存在、返回 HTML 或本地临时服务未复制 viewer assets 时，会懒加载包内 PDF.js worker handler 兜底，保证轻量组件 + preset 也能预览。子路径、独立静态域或严格 CSP 部署时请显式传入绝对 URL |
 | `pdf.cMapUrl` | PDF.js CMap 目录，默认从站点根路径加载 `/vendor/pdf/cmaps/` |
 | `pdf.wasmUrl` | PDF.js WASM 目录，默认从站点根路径加载 `/vendor/pdf/wasm/` |
 | `pdf.standardFontDataUrl` | PDF.js standard fonts 目录，默认从站点根路径加载 `/vendor/pdf/standard_fonts/` |
@@ -518,7 +518,33 @@ async function useLocal(blob: Blob) {
 
 ### 地理数据怎么接
 
-`geojson` 会直接按 GeoJSON 读取；`kml` 和 `gpx` 会由 `@file-viewer/renderer-geo` 按需加载 `@tmcw/togeojson` 转换；`shp` 会由同一个 renderer 包按需加载 `shpjs`。内置预览是离线 SVG 地图，不依赖在线瓦片服务，适合内网附件中心快速确认点线面、轨迹和边界。大量要素、投影转换或空间分析仍建议在业务 GIS 模块中处理。
+`geojson` 会直接按 GeoJSON 读取；`kml` 和 `gpx` 会由 `@file-viewer/renderer-geo` 按需加载 `@tmcw/togeojson` 转换；`shp` 会由同一个 renderer 包按需加载 `shpjs`。内置预览默认使用离线 MapLibre 空底图渲染点线面叠加层，不依赖在线瓦片服务，适合内网附件中心快速确认点位、轨迹和边界。
+
+如果需要真实地图底图，可以显式启用公开或自托管瓦片：
+
+```ts
+const options = {
+  renderers: [geoRenderer],
+  geo: {
+    basemap: 'openfreemap-liberty',
+  },
+}
+```
+
+也可以直接配置 raster 瓦片 URL，支持公网、内网网关、国内 CDN、对象存储或离线静态目录：
+
+```ts
+const options = {
+  renderers: [geoRenderer],
+  geo: {
+    tileUrl: '/tiles/world/{z}/{x}/{y}.png',
+  },
+}
+```
+
+中国大陆生产环境推荐把 OpenFreeMap / OpenMapTiles 这类国际化开源底图栈自托管或镜像后，通过 `geo.basemap.styleUrl` 或 `geo.tileUrl` 接入；OpenStreetMap 官方 raster 瓦片只作为 `osm-raster` 显式 opt-in preset 提供，适合 demo 或低频访问，不应当作为高并发生产默认底图。
+
+坐标系默认归一化到 WGS84。标准 GeoJSON 按 `EPSG:4326` 读取；带 `crs` 的 GeoJSON 会按声明转换；未声明但坐标超出经纬度范围时会自动推断 Web Mercator；业务系统也可以通过 `options.geo.projection` 显式指定 `EPSG:3857`、`EPSG:4490`、`GCJ02`、`BD09` 或 proj4 字符串。WebGL 不可用时会回退 SVG 矢量预览。海量要素抽稀或空间分析仍建议在业务 GIS 模块中处理。
 
 `.excalidraw` 会使用官方 `@excalidraw/excalidraw` 的 `exportToSvg` 生成只读 SVG 预览；`.drawio` / `.dio` 默认使用随 viewer assets 分发的官方 diagrams.net `GraphViewer` 离线预览。静态路径特殊时可通过 `options.drawing.viewerScriptUrl` 指定自托管 `viewer-static.min.js`，组件会把同目录下的 styles、shapes、stencils、img、mxgraph 和 math 资源用于离线渲染；官方 viewer 异常时会回退内置 SVG。
 

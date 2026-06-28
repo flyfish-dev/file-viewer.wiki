@@ -151,7 +151,7 @@ diagrams.net 官方仓库没有维护最新 npm viewer 包；官方文档推荐�
 
 可以。预览运行时默认不依赖公共 CDN 或第三方在线静态资源。纯 JS / 组件包场景建议执行 `file-viewer-copy-assets`，把 PDF.js worker/CMap/WASM/standard fonts、Draw.io 官方 viewer 资产、CAD WASM、Typst WASM/字体、SQLite WASM、压缩包 worker 和 Office worker 复制到业务静态目录。路径特殊时使用 `options.pdf.*`、`options.drawing.viewerScriptUrl`、`options.cad.*`、`options.typst.*`、`options.data.sqlWasmUrl`、`options.archive.*`、`options.docx.workerUrl`、`options.docx.workerJsZipUrl`、`options.spreadsheet.workerUrl` 指向自托管资源即可。
 
-Typst 本地 WASM 或默认字体目录不可用、浏览器端编译超时时会显示明确错误，不会切换源码预览，也不会为了兜底访问外部站点；Draw.io 官方离线 viewer 不可用时会切换内置 SVG 预览；地理数据使用离线 SVG 地图。
+Typst 本地 WASM 或默认字体目录不可用、浏览器端编译超时时会显示明确错误，不会切换源码预览，也不会为了兜底访问外部站点；Draw.io 官方离线 viewer 不可用时会切换内置 SVG 预览；地理数据默认使用离线 MapLibre 矢量地图，WebGL 不可用时回退 SVG 预览。
 
 ## 邮件和 EDA 文件怎么预览
 
