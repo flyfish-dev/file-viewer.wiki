@@ -123,7 +123,7 @@ pnpm --filter @flyfish-group/file-viewer-component-demo preview
 
 仓库中当前提供的示例文件位于 `apps/viewer-demo/public/example/`:
 
-代码、配置和日志类样本已经按真实集成场景扩充，不再只是几行占位内容；它们会覆盖注释、函数、类型、嵌套配置、SQL CTE、Shell 参数、diff 块和长内容滚动，适合验证代码高亮的实际可读性。`word.docx` 使用 Basel Convention 公开中文正式文档，`ppt.pptx` 使用 R4Psy 公开中文课程课件，`markdown.md` 使用更丰富的长内容样例，`pdf.pdf` 使用项目方提供的 13 页《PDF沉浸式翻译技术说明》，`report.typ` 使用项目内编写的多页 Typst 源文件报告，用于验证浏览器端直接编译、按页 SVG 预览、打印和 HTML 导出链路。DWG 使用 Autodesk 官方 AutoCAD sample files，ODT/ODS/ODP 使用 The Document Foundation 公开 OpenDocument 文件；CAD、3D、绘图、音频和 EPUB 样本使用公开文件或项目内最小夹具，UMD 电子书样本由项目内生成，来源记录在 `apps/viewer-demo/public/example/SOURCES.md`。
+代码、配置和日志类样本已经按真实集成场景扩充，不再只是几行占位内容；它们会覆盖注释、函数、类型、嵌套配置、SQL CTE、Shell 参数、diff 块和长内容滚动，适合验证代码高亮的实际可读性。`word.docx` 使用 Basel Convention 公开中文正式文档，`ppt.pptx` 使用 NASA Science 公开月球科学战略演示稿，`markdown.md` 使用更丰富的长内容样例，`pdf.pdf` 使用项目方提供的 13 页《PDF沉浸式翻译技术说明》，`report.typ` 使用项目内编写的多页 Typst 源文件报告，用于验证浏览器端直接编译、按页 SVG 预览、打印和 HTML 导出链路。DWG 使用 Autodesk 官方 AutoCAD sample files，ODT/ODS/ODP 使用 The Document Foundation 公开 OpenDocument 文件；CAD、3D、绘图、音频和 EPUB 样本使用公开文件或项目内最小夹具，UMD 电子书样本由项目内生成，来源记录在 `apps/viewer-demo/public/example/SOURCES.md`。
 
 | 文件 | 用途 | 对应能力 |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ pnpm --filter @flyfish-group/file-viewer-component-demo preview
 | `excel.numbers` | 验证 Numbers 扩展名映射 | `numbers` |
 | `sample.rtf` | 验证 RTF 富文本兼容预览 | `rtf` |
 | `document.odt` | The Document Foundation 公开 ODT 模板，验证 OpenDocument 文本正文抽取和纸张阅读面 | `odt` |
-| `ppt.pptx` | R4Psy 公开中文课程课件，验证多页幻灯片、图片资源、主题背景、组合元素和富文本排版 | `pptx` |
+| `ppt.pptx` | NASA 公开月球科学战略演示稿，验证星云封面、深色引用页、图文混排、页眉页脚和多页专业版式 | `pptx` |
 | `slides.odp` | The Document Foundation 公开 ODP 文件，验证 OpenDocument 演示文稿页面结构和文本预览 | `odp` |
 | `pdf.pdf` | 项目方提供的 13 页真实技术说明 PDF，验证多页阅读、缩放工具栏、页面/目录导航窗格、完整打印和 HTML 导出 | `pdf` |
 | `ofd.ofd` | 验证 OFD 在线预览 | `ofd` |
@@ -255,7 +255,7 @@ Excalidraw 使用官方 `@excalidraw/excalidraw` 的 `restore` 补齐真实公�
 | --- | --- | --- |
 | `drawing.dxf` | `mozman/ezdxf` 的 `examples_dxf/wipeout_door.dxf` | MIT |
 | `word.docx` | Basel Convention 的公开中文正式文档 `UNEP-CHW.15-6-Add.5-Rev.1.Chinese.docx` | 公开下载，需保留来源归属 |
-| `ppt.pptx` | `hcp4715/R4Psy` 的 `slides/chapter_1.pptx` 中文课程课件 | CC-BY-4.0 |
+| `ppt.pptx` | NASA Science 的 `day2-1630-pac-lunarstrategy-noble-nov2023.pptx` 月球科学战略演示稿 | NASA public media usage guidelines, acknowledge NASA and do not imply endorsement |
 | `sample.dwg` | Autodesk 官方 AutoCAD sample files 的 `blocks_and_tables_-_imperial.dwg` | Autodesk public AutoCAD sample file |
 | `document.odt` | The Document Foundation Wiki 的 `Book-template-0-2.odt` | CC-BY-SA-3.0 / LGPL-3.0+ / MPL-1.1 |
 | `excel.ods` | The Document Foundation Wiki 的 `Fixture_Copa_del_Mundo_2014.ods` | CC-BY-SA-3.0 |
