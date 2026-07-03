@@ -161,7 +161,7 @@ Typst 本地 WASM 或默认字体目录不可用、浏览器端编译超时时�
 
 ## 水印、打印和导出怎么配置
 
-通过 `options` 配置即可。`options.watermark` 支持文字或图片水印，`options.toolbar` 可以控制下载原文件、打印完整渲染内容、导出渲染后 HTML、统一缩放按钮和操作栏位置。`toolbar.zoom` 可关闭缩放按钮；不要在宿主外层用 CSS transform 强行缩放预览器，PDF、表格、CAD、canvas 和文本层可能出现坐标偏移。`toolbar.position` 支持 `auto`、`top`、`bottom-right`，默认 `auto`，PDF 会自动悬浮到右下角以避开自身导航栏。打印按钮会按当前文件类型、渲染完成状态和导出适配器动态显隐；表格、压缩包、邮件、EPUB、音视频、3D / 模型等不适合直接打印的链路会自动隐藏。打印和 HTML 导出不会修改原始文件；Word / PDF 会通过专属导出适配器生成完整页面，避免只打印当前视口、当前页或被滚动容器裁切。
+通过 `options` 配置即可。`options.watermark` 支持文字或图片水印，`options.toolbar` 可以控制下载原文件、打印完整渲染内容、导出渲染后 HTML、统一缩放按钮和操作栏位置。`toolbar.zoom` 可关闭缩放按钮；不要在宿主外层用 CSS transform 强行缩放预览器，PDF、表格、CAD、canvas 和文本层可能出现坐标偏移。`toolbar.position` 支持 `auto`、`top`、`top-center`、`bottom-right`，默认 `auto`，PDF 会自动悬浮到右下角以避开自身导航栏；需要顶部水平居中时传 `top-center`。打印按钮会按当前文件类型、渲染完成状态和导出适配器动态显隐；表格、压缩包、邮件、EPUB、音视频、3D / 模型等不适合直接打印的链路会自动隐藏。打印和 HTML 导出不会修改原始文件；Word / PDF 会通过专属导出适配器生成完整页面，避免只打印当前视口、当前页或被滚动容器裁切。
 
 ## 为什么 PDF 打印不是当前屏幕截图
 
@@ -205,7 +205,7 @@ PPTX 是浏览器端近似渲染，不依赖 Office 本体。当前已经增强�
 
 GitHub / Gitee 的 `flyfish-dev/file-viewer` 是开源总仓库，包含可直接运行的主 Demo 源码、组件 Demo 源码、`@file-viewer/core`、Vue / React / Pure Web / jQuery / Svelte 标准组件包、历史兼容 alias、文档源码、示例文件和 release tarball。分散的 core 与组件仓库也会同步开源，方便按单个 npm 包查看源码。
 
-私有 Gitea 仓库继续作为完整聚合仓，保留统一发布自动化、内部集成历史和优先支持上下文。飞鱼小铺不再是源码付费墙，而是打赏和优先技术支持入口。
+私有 Gitea 仓库继续作为完整聚合仓，保留统一发布自动化、内部集成历史和优先支持上下文。官方打赏入口不再是源码付费墙，而是打赏和优先技术支持入口。
 
 ## 二开或商用需要注意什么
 

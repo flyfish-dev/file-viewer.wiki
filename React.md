@@ -34,9 +34,12 @@ const viewerOptions = {
   preset: officePreset,
   rendererMode: 'replace',
   theme: 'light',
+  styleIsolation: 'shadow',
   toolbar: { position: 'bottom-right' }
 }
 ```
+
+宿主 CSS 不可控、低代码平台或微前端混挂时，推荐传 `styleIsolation:'shadow'`。React 包默认保持 light DOM 兼容；完整隔离模式、CSS tokens 和 `::part()` 定制见 [样式隔离与主题定制](/guide/style-isolation)。
 
 Vite 项目可以额外加入插件，插件会自动发现已安装的 `@file-viewer/preset-*` 并省去手动 import：
 
@@ -185,7 +188,7 @@ React Native 不能直接运行 DOM 版组件，请在 `WebView` 中承载 H5 �
 | `url` | `string` | 可直接被浏览器访问的文件地址 |
 | `file` | `File \| Blob \| ArrayBuffer` | 本地文件或鉴权下载后的二进制内容，优先级高于 `url` |
 | `name` | `string` | `Blob` / `ArrayBuffer` 的文件名，建议带扩展名 |
-| `options` | `FileViewerOptions` | 主题、操作栏、水印、搜索、统一缩放、打印、导出、压缩包 Worker / 缓存 / 体积限制等运行配置 |
+| `options` | `FileViewerOptions` | 主题、样式隔离、操作栏、水印、搜索、统一缩放、打印、导出、压缩包 Worker / 缓存 / 体积限制等运行配置 |
 | `onEvent` | `(event) => void` | 接收加载、卸载、操作能力、搜索状态和当前位置变化 |
 
 `options.beforeOperation`、`options.hooks` 等函数型配置可以直接传入 React 组件。下载、打印、导出、缩放等按钮操作会在预览器内部根据文件类型动态显隐，并在执行前触发权限校验钩子。

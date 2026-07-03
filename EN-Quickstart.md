@@ -9,15 +9,16 @@
   Pick the native component package first, then add the preset or renderer that matches your file types; after that, tune on-demand assembly, offline assets, and toolbar behavior.
 </p>
 
-## Three-step Integration
+## Four-step Integration
 
 | Step | Decision | Fast answer |
 | --- | --- | --- |
 | 1 | Pick the component package | Use standard packages such as `@file-viewer/web`, `@file-viewer/vue3`, or `@file-viewer/react` for the lightest entry; use full packages such as `@file-viewer/web-full`, `@file-viewer/vue3-full`, or `@file-viewer/react-full` for one-step complete capability. |
 | 2 | Pick the capability layer | Standard packages receive `preset-lite`, `preset-office`, `preset-engineering`, or `preset-all` through options; full packages enable the complete matrix by default. |
 | 3 | Pass the source and options | Use `url="/files/demo.pdf"` or a real `File`; standard packages pass a preset through `options`, while full packages can start with theme, toolbar, watermark, and business options only. |
+| 4 | Confirm style isolation | Prefer the Web Component / full default Shadow DOM when host CSS is uncontrolled; framework packages can pass `options.styleIsolation:'shadow'`. |
 
-This page keeps the shortest runnable paths. See [Component Options](EN-Usage) for the full API, renderer package matrix, toolbar, watermark, print, search, lifecycle, and guard options. See [Modular Assembly](EN-On-Demand-Renderers) for on-demand renderers and the Vite plugin.
+This page keeps the shortest runnable paths. See [Component Options](EN-Usage) for the full API, renderer package matrix, toolbar, watermark, print, search, lifecycle, and guard options. See [Style Isolation And Customization](/en/guide/style-isolation) for Shadow DOM, tokens, and parts. See [Modular Assembly](EN-On-Demand-Renderers) for on-demand renderers and the Vite plugin.
 
 <div class="doc-callout">
   <strong>Mobile note:</strong> for H5 and mobile browsers, give the viewer host a stable height such as <code>height:100dvh; min-height:0</code>, and prefer <code>toolbar.position:'bottom-right'</code>. React Native should load a WebView-based H5 viewer route; the DOM component cannot mount directly into native RN views. See the <a href="EN-React#mobile-h5-and-react-native-webview">React mobile example</a>.
@@ -327,6 +328,27 @@ const options = {
 ```
 
 Web Component users can set `locale="en-US"` directly on `<flyfish-file-viewer>`.
+
+You can read the complete `FileViewerMessageKey` mapping from core. The exported object is the same copy source used at runtime, so it is the safest way to generate translation sheets, coverage checks, or custom-copy tests for the installed version:
+
+```ts
+import {
+  FILE_VIEWER_BUILTIN_MESSAGES,
+  type FileViewerMessageKey
+} from '@file-viewer/core'
+
+const rows: Array<{
+  key: FileViewerMessageKey
+  zhCN: string
+  enUS: string
+}> = Object.keys(FILE_VIEWER_BUILTIN_MESSAGES['zh-CN']).map(key => ({
+  key: key as FileViewerMessageKey,
+  zhCN: FILE_VIEWER_BUILTIN_MESSAGES['zh-CN'][key as FileViewerMessageKey],
+  enUS: FILE_VIEWER_BUILTIN_MESSAGES['en-US'][key as FileViewerMessageKey]
+}))
+```
+
+`messages` only needs the keys you want to override. Missing keys continue to use the built-in copy for the active `locale`. Loading states, error states, toolbar controls, PDF / Office / OFD / archive surfaces, and standard renderer notices all follow the same `options.locale` / `options.i18n` path.
 
 ## Authenticated Files
 

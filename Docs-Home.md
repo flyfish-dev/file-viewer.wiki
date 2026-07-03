@@ -21,6 +21,7 @@ Flyfish Viewer 是面向业务系统的浏览器端文件预览基础设施，�
 <a class="doc-action doc-action-primary" href="https://demo.file-viewer.app" target="_blank" rel="noreferrer">立即体验 Demo</a>
 <a class="doc-action" href="Supported-Formats">查看格式矩阵</a>
 <a class="doc-action" href="Comparison">方案对比</a>
+<a class="doc-action" href="/guide/style-isolation">样式隔离</a>
 <a class="doc-action" href="Quickstart">进入快速开始</a>
 </div>
 <div class="doc-start-stats" aria-label="Flyfish Viewer 核心能力">
@@ -70,6 +71,7 @@ Flyfish Viewer 是面向业务系统的浏览器端文件预览基础设施，�
 <article class="doc-card"><strong>多格式高还原</strong><h3>覆盖真实业务附件</h3><p>PDF、Word、Excel、PPTX、OFD、Typst、CAD、DWF、PSD、Mermaid、PlantUML、压缩包内嵌预览等能力按模块维护。</p></article>
 <article class="doc-card"><strong>按需与性能</strong><h3>命中文件才加载重型依赖</h3><p>renderer、worker、wasm、字体和 vendor 资源分层加载，IIFE full 入口也不会把全部能力压进首个脚本。</p></article>
 <article class="doc-card"><strong>交互一致性</strong><h3>预览器级操作统一</h3><p>搜索定位、缩放、打印、导出、下载、水印、工具栏权限和生命周期回调保持一致，减少业务侧重复适配。</p></article>
+<article class="doc-card"><strong>样式隔离</strong><h3>宿主 CSS 不再轻易污染预览区</h3><p>Web Component / IIFE 默认 Shadow DOM；框架组件可通过 <code>styleIsolation</code> 开启隔离，并用 tokens 与 <code>::part()</code> 定制。</p></article>
 <article class="doc-card"><strong>企业化部署</strong><h3>公网、内网和离线都能落地</h3><p>Worker/WASM/字体资源可自托管，支持 Docker、静态站点、Cloudflare Pages、Release 包和私有 CDN。</p></article>
 </div>
 </section>

@@ -9,15 +9,16 @@
   先选生态组件，再按业务文件类型选择 preset 或 renderer；跑通后再进入按需装配、离线资源和工具栏定制。
 </p>
 
-## 三步接入
+## 四步接入
 
 | 步骤 | 做什么 | 最短答案 |
 | --- | --- | --- |
 | 1 | 选生态组件 | 最轻入口用 `@file-viewer/web` / `@file-viewer/vue3` / `@file-viewer/react` 等标准包；一步到位用 `@file-viewer/web-full` / `@file-viewer/vue3-full` / `@file-viewer/react-full` 等 full 包 |
 | 2 | 选格式能力 | 标准包按需注入 `preset-lite`、`preset-office`、`preset-engineering` 或 `preset-all`；full 包默认已启用完整矩阵 |
 | 3 | 传入文件和 options | `url="/files/demo.pdf"` 或 `file={file}`，标准包把 `preset` 放进 `options`，full 包可直接传主题、工具栏、水印等业务配置 |
+| 4 | 确认样式隔离 | 宿主 CSS 不可控时优先 Web Component / full 默认 Shadow DOM；框架组件可传 `options.styleIsolation:'shadow'` |
 
-本页只保留最短可运行路径。完整 options、renderer 包清单和工具栏/水印/打印/搜索等参数见 [组件用法](Usage)，按需装配和 Vite 插件细节见 [模块化与按需装配](On-Demand-Renderers)。
+本页只保留最短可运行路径。完整 options、renderer 包清单和工具栏/水印/打印/搜索等参数见 [组件用法](Usage)，样式隔离与主题定制见 [样式隔离与主题定制](/guide/style-isolation)，按需装配和 Vite 插件细节见 [模块化与按需装配](On-Demand-Renderers)。
 
 ## 先选接入路线
 
@@ -252,6 +253,27 @@ const options = {
 ```
 
 `locale`、`messages` 和 `i18n` 在 Vanilla JS / Pure Web、Vue、React、jQuery、Svelte 标准组件包中保持一致。
+
+完整 `FileViewerMessageKey` 对照可以直接从 core 的内置消息表读取。这个对象和运行时使用同一份文案源，适合生成业务覆盖清单、翻译表或测试断言:
+
+```ts
+import {
+  FILE_VIEWER_BUILTIN_MESSAGES,
+  type FileViewerMessageKey
+} from '@file-viewer/core'
+
+const rows: Array<{
+  key: FileViewerMessageKey
+  zhCN: string
+  enUS: string
+}> = Object.keys(FILE_VIEWER_BUILTIN_MESSAGES['zh-CN']).map(key => ({
+  key: key as FileViewerMessageKey,
+  zhCN: FILE_VIEWER_BUILTIN_MESSAGES['zh-CN'][key as FileViewerMessageKey],
+  enUS: FILE_VIEWER_BUILTIN_MESSAGES['en-US'][key as FileViewerMessageKey]
+}))
+```
+
+`messages` 只需要覆盖你关心的 key；未覆盖的文案会继续使用当前 `locale` 的内置翻译。加载态、错误态、内置工具栏、PDF / Office / OFD / 压缩包等标准 renderer 的用户可见文案都走同一个 `options.locale` / `options.i18n` 链路。
 
 ## 纯 JS 最短路径
 
