@@ -14,6 +14,7 @@
 | 入口 | 地址 | 适合做什么 |
 | --- | --- | --- |
 | 主示例页 | `/` | 切换预置文件、上传本地文件、快速确认各类格式表现 |
+| iframe 嵌入页 | `/iframe.html` 或 `/iframe` | 无 Demo 外壳的官方嵌入入口，和主 Demo 共用 `?url=`、`from/name` 与 `postMessage(Blob)` 文件传入协议 |
 | 文档比对页 | `/compare.html` | 左右并排预览两份文档，支持示例、URL、本地上传、交换、重置、同步滚动、聚焦文档浮层搜索和行级定位 |
 | 组件 Demo | `apps/component-demo` | 同时验证 Vanilla JS / Pure Web、React、Vue3、jQuery、Svelte 和 script 标签接入 |
 
@@ -33,6 +34,35 @@ Demo 默认跟随浏览器语言。中文浏览器进入中文样例体系，其
   <img src="https://doc.file-viewer.app/_media/flyfish-viewer-demo.gif" alt="Flyfish Viewer 主示例页、文档预览和文档比对动图" />
   <p class="doc-caption">动图展示主示例页、分组样例文件盒子、Office/PDF 阅读面、PPTX 与文档比对，是最直观的联调入口。</p>
 </div>
+
+## Demo 文件传入协议
+
+官方 Demo 的主入口和 iframe 入口共用同一套文件传入协议。推荐客户系统使用 `/iframe.html`，支持 clean URL 的静态平台也可以写成 `/iframe`；它默认隐藏左侧 Demo 控制面板，只保留预览内容。已有系统如果已经接入 `/index.html?from=...&name=...`，仍会继续按同样的 `postMessage(Blob)` 方式工作。
+
+URL 文件:
+
+```html
+<iframe
+  src="/file-viewer/iframe.html?url=/files/demo.docx"
+  style="width:100%;height:720px;border:0"
+  allow="fullscreen"
+></iframe>
+```
+
+父页面传二进制:
+
+```html
+<iframe
+  id="viewer"
+  src="/file-viewer/iframe.html?from=https%3A%2F%2Fapp.example.com&name=contract.docx"
+></iframe>
+<script>
+  const file = await fetch('/api/files/contract.docx').then(response => response.blob())
+  document.querySelector('#viewer').contentWindow.postMessage(file, 'https://static.example.com')
+</script>
+```
+
+`from` 必须与父页面 origin 一致，Demo 只接受该来源发来的 `Blob`。如果需要兼容旧主 Demo 集成，把上面 iframe 的 `src` 换成 `/file-viewer/index.html?from=...&name=...` 即可，协议不变。正式交付客户时不要只发 `dist/` 散文件，使用 GitHub Release 中的 `file-viewer-v2-*-official-demo-iframe.tar.gz`；包内有 `iframe-example.html`、`README.iframe.md` 和 `iframe-manifest.json`，可直接交给客户部署验收。
 
 ## 文档比对页
 
@@ -162,8 +192,8 @@ pnpm --filter @flyfish-group/file-viewer-component-demo preview
 | `process.drawio` | 使用官方 draw.io 示例验证官方 diagrams.net 离线 viewer 与内置 SVG fallback 链路 | `drawio` |
 | `book.epub` | 使用 Project Gutenberg 公开 EPUB 验证电子书目录和滚动阅读 | `epub` |
 | `book.umd` | 使用项目内生成的 UMD 电子书验证元数据、目录和 zlib 正文解析 | `umd` |
-| `archive.zip` | 验证 ZIP 目录读取、按需解压、缓存和压缩包内文档预览 | `zip` |
-| `archive.tar.gz` | 验证 TAR.GZ 压缩包兼容入口和内部文件预览 | `gz` |
+| `archive.zip` | 验证 ZIP 目录读取、按需解压、缓存、内部文档预览和 `archive.entryActions.download` 单条下载按钮策略 | `zip` |
+| `archive.tar.gz` | 验证 TAR.GZ 压缩包兼容入口、内部文件预览和内部下载按钮隐藏策略 | `gz` |
 | `sample.eml` | 验证 EML 头信息、HTML/文本正文、附件下载和附件预览 | `eml` |
 | `sample.msg` | 使用 msgreader 上游公开样例验证 Outlook MSG 解析 | `msg` |
 | `sample.mbox` | 验证 MBOX 归档识别和首封邮件预览 | `mbox` |
@@ -247,7 +277,7 @@ pnpm --filter @flyfish-group/file-viewer-component-demo preview
 
 Excalidraw 默认使用 `roughjs` 生成只读 SVG，运行环境提供官方 Excalidraw ESM 模块时会优先尝试 `restore` 与 `exportToSvg`；draw.io / diagrams.net 文件默认使用随 viewer assets 分发的官方 `GraphViewer` 离线预览，styles、shapes、stencils、img、mxgraph 和 math 资源都来自本地 `vendor/drawio/`。如果官方 viewer 加载异常，会自动回退内置 SVG 预览；内网路径特殊时可通过 `options.drawing.viewerScriptUrl` 指定自托管脚本。
 
-压缩包样例用于验证 `libarchive.js` Worker、目录读取、按需解压、IndexedDB 缓存和内部文件继续预览。邮件样例用于验证 EML / MSG / MBOX 的头信息、正文切换、附件下载和附件预览。地理数据样例用于验证 GeoJSON/KML/GPX 到 MapLibre 矢量叠加层、CRS 归一化和 SVG fallback 的链路；在线 Demo 默认启用 OpenFreeMap 公开底图，私有化或内网接入仍可把 `options.geo.basemap` / `options.geo.tileUrl` 改成离线、自托管或镜像地址。OLB / DRA 样例用于验证 EDA 文件结构树、对象候选、属性、诊断和可读字符串索引；GDS 样例用于验证标准 GDSII 记录解析和 SVG 版图预览；OAS / OASIS 样例用于验证可读 OASIS 文本夹具 SVG 版图与真实二进制 OASIS 的安全结构诊断边界。SQLite、WASM 和 ICO 样例用于验证资产/数据预览链路不会影响普通文档首屏。
+Demo 默认保持 `comfortable` 密度，避免首次打开就进入紧凑版；需要验证效率型外壳、工具栏、压缩包目录、嵌套预览头部、小按钮和搜索输入时，可在 URL 上追加 `?density=compact` 显式切换。压缩包样例用于验证 `libarchive.js` Worker、目录读取、按需解压、IndexedDB 缓存和内部文件继续预览。接入方可以用同一组样例把 `options.archive.entryActions.download` 设为 `false` 或回调，确认内部文件预览栏的下载按钮隐藏，而顶层 viewer 下载原始压缩包的动作仍然可独立控制。邮件样例用于验证 EML / MSG / MBOX 的头信息、正文切换、附件下载和附件预览。地理数据样例用于验证 GeoJSON/KML/GPX 到 MapLibre 矢量叠加层、CRS 归一化和 SVG fallback 的链路；在线 Demo 默认启用 OpenFreeMap 公开底图，私有化或内网接入仍可把 `options.geo.basemap` / `options.geo.tileUrl` 改成离线、自托管或镜像地址。OLB / DRA 样例用于验证 EDA 文件结构树、对象候选、属性、诊断和可读字符串索引；GDS 样例用于验证标准 GDSII 记录解析和 SVG 版图预览；OAS / OASIS 样例用于验证可读 OASIS 文本夹具 SVG 版图与真实二进制 OASIS 的安全结构诊断边界。SQLite、WASM 和 ICO 样例用于验证资产/数据预览链路不会影响普通文档首屏。
 
 ## 公开样例来源
 

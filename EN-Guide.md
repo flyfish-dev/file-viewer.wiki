@@ -15,6 +15,7 @@
 | --- | --- |
 | Run the viewer in a project | [Quickstart](EN-Quickstart) |
 | Pick the right npm package | [Ecosystem packages](EN-Ecosystem) |
+| Embed the official demo without npm packages | [Quickstart: Zero-dependency integration](EN-Quickstart#zero-dependency-integration-official-demo-iframe) |
 | Choose minimal imports or composed presets | [2.1.0 modular import paths](EN-Ecosystem#_2-1-0-modular-import-paths) |
 | Keep host CSS from leaking into the viewer | [Style isolation and customization](/en/guide/style-isolation) |
 | Check format coverage | [Supported formats](EN-Supported-Formats) |
@@ -23,6 +24,7 @@
 ## Main Links
 
 - Live demo: [demo.file-viewer.app](https://demo.file-viewer.app)
+- iframe demo entry: [demo.file-viewer.app/iframe.html?url=/example/en/calibre-demo.docx](https://demo.file-viewer.app/iframe.html?url=/example/en/calibre-demo.docx)
 - Document comparison demo: [demo.file-viewer.app/compare.html](https://demo.file-viewer.app/compare.html)
 - GitHub repository: [github.com/flyfish-dev/file-viewer](https://github.com/flyfish-dev/file-viewer)
 - npm scope: [`@file-viewer`](https://www.npmjs.com/search?q=%40file-viewer)

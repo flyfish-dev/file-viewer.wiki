@@ -106,6 +106,7 @@
 | 想降低安装依赖和首屏体积 | [按需渲染架构](On-Demand-Renderers) |
 | 想了解最小化引入和组合引入 | [按需渲染架构: 2.1.0 推荐接入步骤](On-Demand-Renderers#_2-1-0-推荐接入步骤) |
 | 想看示例文件和回归建议 | [Demo 说明](Demo) |
+| 想零依赖 iframe 嵌入官方 Demo | [快速开始: 零依赖集成](Quickstart#零依赖集成官方-demo-iframe) |
 | 想并排比对两份文件 | [Demo 说明: 文档比对页](Demo#文档比对页) |
 | 想在非框架页面中接入 | [纯 JS / Pure Web 集成](Vanilla-JS) |
 | 想在 Vue 3 中接入 | [Vue3 集成](Vue3) |
