@@ -145,7 +145,24 @@ diagrams.net 官方仓库没有维护最新 npm viewer 包；官方文档推荐�
 
 压缩包优先走独立的 `@file-viewer/renderer-archive`，内部使用 `libarchive.js` 的 WASM Worker，支持 ZIP、7z、RAR、TAR、GZIP、BZIP2、XZ、CAB、ISO、JAR、APK、CBZ/CBR 等入口。组件先读取目录，用户点击内部文件后才按需解压，避免一次性把大包展开到主线程。
 
-内部文件会继续复用统一预览器，所以压缩包里的 PDF、Office、Markdown、代码、图片、邮件或嵌套压缩包都可以在体积限制内打开。私有化部署默认会先尝试当前部署 base 下的 `vendor/libarchive/worker-bundle.js`；如果手机 WebView、本地临时服务器、MIME 或 CSP 导致 Worker 初始化超时，还会切换到 ZIP/TAR/GZIP 兼容模式。只有静态目录或 WASM 位置特殊时，才需要通过 `options.archive.workerUrl` / `options.archive.wasmUrl` 指定路径。
+内部文件会继续复用统一预览器，所以压缩包里的 PDF、Office、Markdown、代码、图片、邮件或嵌套压缩包都可以在体积限制内打开。私有化部署默认会先尝试当前部署 base 下的 `vendor/libarchive/worker-bundle.js`；如果手机 WebView、本地临时服务器、MIME 或 CSP 导致 Worker 初始化超时，还会切换到 ZIP/TAR/GZIP 兼容模式。旧系统生成、未声明 UTF-8 的 ZIP 中文文件名会自动按 GBK/GB18030 兼容解码，避免目录名乱码。只有静态目录或 WASM 位置特殊时，才需要通过 `options.archive.workerUrl` / `options.archive.wasmUrl` 指定路径。
+
+## vue-full 仍提示 libarchive Worker 未加载怎么办
+
+从 `2.1.20` 起，`@file-viewer/vue3-full`、`@file-viewer/vue2.7-full` 和 `@file-viewer/vue2.6-full` 默认会把 Archive、PDF、DOCX、Excel、PPTX、CAD、Typst、Draw.io、SQLite 等离线资产指向 `/file-viewer/`。生产部署时请确认这两个文件真实返回 JavaScript/WASM，而不是网关 404 或 SPA HTML 回退：
+
+- `/file-viewer/vendor/libarchive/worker-bundle.js`
+- `/file-viewer/vendor/libarchive/libarchive.wasm`
+
+如果你的静态目录不是 `/file-viewer/`，在应用启动前调用：
+
+```ts
+import { setDefaultFullAssetBaseUrl } from '@file-viewer/vue3-full'
+
+setDefaultFullAssetBaseUrl('/your-static-prefix/')
+```
+
+兼容模式提示并不代表 ZIP/TAR/GZIP 完全不可用；它表示 libarchive Worker 当前没启动成功，RAR、7z、加密压缩包等仍需要发布上述 Worker/WASM。ZIP、TAR、GZIP 会优先走兼容路径，旧 GBK/GB18030 中文 ZIP 文件名也会继续正确解码。
 
 ## 能否完全离线部署，不访问公共 CDN
 
