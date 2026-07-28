@@ -24,6 +24,8 @@ npm install @file-viewer/svelte-full
 
 `@file-viewer/svelte-full` enables `@file-viewer/preset-all` automatically while keeping the same component, action, event, and controller APIs.
 
+The package-root default export is the Svelte component. Import actions and lower-level controller helpers only from the explicit `/action` and `/controller` subpaths.
+
 ## Component Usage
 
 ```svelte
@@ -54,7 +56,7 @@ npm install @file-viewer/svelte-full
 </section>
 ```
 
-Pass `styleIsolation:'shadow'` when host CSS is uncontrolled and renderer content should use an isolated render root. The Svelte package keeps compatibility by default. See [Style Isolation And Customization](/en/guide/style-isolation) for tokens and `::part()` customization.
+Svelte uses Shadow DOM by default so uncontrolled host CSS cannot break the toolbar or renderer content. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/en/guide/style-isolation) for tokens and `::part()` customization.
 
 The full package only changes the import:
 
@@ -79,7 +81,7 @@ For pages that do not want a component instance, mount the action on any existin
 
 ```svelte
 <script lang="ts">
-  import { fileViewer } from '@file-viewer/svelte'
+  import { fileViewer } from '@file-viewer/svelte/action'
   import officePreset from '@file-viewer/preset-office'
 
   const viewerOptions = {
@@ -93,6 +95,12 @@ For pages that do not want a component instance, mount the action on any existin
 </script>
 
 <div use:fileViewer={viewerOptions} style="height: 720px"></div>
+```
+
+The full-package action uses the matching explicit entry:
+
+```ts
+import { fileViewer } from '@file-viewer/svelte-full/action'
 ```
 
 ## Vite Auto Assembly
@@ -115,4 +123,10 @@ export default {
 }
 ```
 
-Non-Vite projects can keep using `options.preset` / `options.renderers` explicitly.
+When `@file-viewer/svelte-full` is installed, this configuration recognizes it and publishes the complete matching asset payload in dev and build. The Full package already includes `preset-all`; do not install or pass another preset. Non-Vite Full builds run the included same-version CLI:
+
+```bash
+npx --no-install file-viewer-copy-assets ./public/file-viewer
+```
+
+Non-Vite standard-package projects keep using `options.preset` / `options.renderers` explicitly.

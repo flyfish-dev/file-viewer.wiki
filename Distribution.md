@@ -15,9 +15,11 @@ Common installs:
 ```bash
 npm install @file-viewer/vue3 @file-viewer/preset-office
 # Heavy users / all-format attachment centers:
-npm install @file-viewer/vue3 @file-viewer/preset-all
+npm install @file-viewer/vue3-full
 # Replace @file-viewer/vue3 with @file-viewer/web / react / vue2.7 / vue2.6 / jquery / svelte for other stacks.
 ```
+
+Every ecosystem has a matching `*-full` package. Full packages already include `preset-all` and their version-aligned renderer/Worker/WASM/font/vendor payload; do not install or pass another preset. Vite or the included CLI publishes those assets under `<deployment-base>/file-viewer/`, including the verified binary-PPT 0.3.2 runtime under `vendor/ppt/`.
 
 Pass the preset through `options.preset` in Webpack, Rspack, Rollup, Umi, classic multi-page apps, or internal component libraries. Vite projects can additionally install and register the plugin:
 
@@ -33,13 +35,13 @@ fileViewerRenderers({
 })
 ```
 
-After registration, the plugin auto-discovers installed `@file-viewer/preset-*` packages and injects the capability layer. Use single renderer packages plus `formats` only for strict custom cuts.
+After registration, the plugin recognizes installed full / `@file-viewer/preset-*` packages, injects the capability layer, and publishes complete full-package assets under `<deployment-base>/file-viewer/`. Use single renderer packages plus `formats` only for strict custom cuts.
 
 Common customization boundaries:
 
 | Option | Purpose |
 | --- | --- |
-| `copyAssets:true` | Copies matched Worker, WASM, font, PDF/CAD/Typst/Archive/Data, and other static assets; recommended for production and intranet deployments |
+| `copyAssets:true` | Recognizes full packages / presets; full packages publish under `<deployment-base>/file-viewer/` in dev and production, while standard packages/presets keep root placement; required for full packages |
 | `formats` / `renderers` | Generates exact renderer imports when you do not use a preset, or when a preset needs a few extra formats |
 | `scan:true` | Reads source hints such as `fileViewerFormats`, `data-file-viewer-formats`, and upload `accept` attributes |
 | `preset:'auto'` / `autoPresets:true` | Keeps installed preset auto-activation enabled while `scan:true` is active |
@@ -54,6 +56,7 @@ Registry links:
 - [`@file-viewer/svelte`](https://www.npmjs.com/package/@file-viewer/svelte)
 - [`@file-viewer/renderer-word`](https://www.npmjs.com/package/@file-viewer/renderer-word)
 - [`@file-viewer/renderer-presentation`](https://www.npmjs.com/package/@file-viewer/renderer-presentation)
+- [`@file-viewer/ppt@0.3.2`](https://www.npmjs.com/package/@file-viewer/ppt)
 - [`@file-viewer/pptx`](https://www.npmjs.com/package/@file-viewer/pptx)
 - [`@file-viewer/preset-lite`](https://www.npmjs.com/package/@file-viewer/preset-lite)
 - [`@file-viewer/preset-office`](https://www.npmjs.com/package/@file-viewer/preset-office)
@@ -61,10 +64,10 @@ Registry links:
 - [`@file-viewer/preset-all`](https://www.npmjs.com/package/@file-viewer/preset-all)
 - [`@file-viewer/vite-plugin`](https://www.npmjs.com/package/@file-viewer/vite-plugin)
 
-The package metadata points to the public repositories, documentation, issue trackers, Apache-2.0 license, and npm donation URL: [dev.flyfish.group/donate?source=npm](https://dev.flyfish.group/donate?source=npm).
-`@file-viewer/core` stays lightweight and does not install Word or native PPTX engines directly.
+File Viewer package metadata points to the public repositories, documentation, issue trackers, Apache-2.0 license, and npm donation URL: [dev.flyfish.group/donate?source=npm](https://dev.flyfish.group/donate?source=npm). The bundled `@file-viewer/ppt` runtime and other dependencies retain their included licenses.
+`@file-viewer/core` stays lightweight and does not install Word or presentation engines directly.
 Use `@file-viewer/preset-lite`, `@file-viewer/preset-office`, or `@file-viewer/preset-engineering` for product-shaped bundles; use individual renderer packages for the smallest custom install, or `@file-viewer/preset-all` when you want the same full renderer matrix as the official demo.
-`@file-viewer/pptx` is the standalone engine package for custom renderer work.
+Presentation routing keeps two standalone engines: PowerPoint 97–2003 `.ppt` uses the Worker/OffscreenCanvas/WASM `@file-viewer/ppt@0.3.2` package, while PPTX/OpenXML uses `@file-viewer/pptx` and its separate Worker. Normal ESM/Vite builds resolve the npm dependency directly. Demo, Full, copy-assets, and CDN/IIFE distributions ship the matching public runtime as one integrity-checked `vendor/ppt/` directory, so `.ppt` works without URL configuration. `pptModuleUrl`, `pptWorkerUrl`, `pptWasmUrl`, and `pptFontUrl` are advanced overrides for custom asset routing. `@file-viewer/ppt` keeps its own included license; the public runtime keeps its visible watermark, and removing that PPT watermark requires commercial authorization.
 
 ## GitHub
 
@@ -141,17 +144,17 @@ Blob handoff from the parent page:
 
 `from` must match the parent origin. The demo accepts only a `Blob` from that origin and renders it as the provided `name`. The archive also includes `iframe-example.html`, `README.iframe.md`, and `iframe-manifest.json`; `pnpm release:demo-iframe:pack` and `pnpm verify:demo-iframe-artifact` make this artifact part of the standard release flow.
 
-## Self-hosted Runtime Assets
+## Full-Package Runtime Assets
 
-Copy browser runtime assets into your app:
+Full packages carry the renderer matrix and its same-version File Viewer-owned runtime assets. In non-Vite projects, publish that included payload with the Full package CLI:
 
 ```bash
-npx file-viewer-copy-assets ./public/file-viewer
+npx --no-install file-viewer-copy-assets ./public/file-viewer
 ```
 
-This copies and verifies worker, WASM, PDF, CAD, Typst WASM/fonts, SQLite, archive, Office, Draw.io, and other renderer assets. Runtime options can point each renderer to those self-hosted URLs.
+This copies and verifies Worker, WASM, PDF, CAD, Typst WASM/fonts, SQLite, Archive, binary-PPT 0.3.2, PPTX, Draw.io, and other renderer assets and writes `flyfish-viewer-assets.json`. Serve the directory from `/file-viewer/`.
 
-Vue full packages use `/file-viewer/` as their default static prefix. When those copied assets are published there, `@file-viewer/vue3-full`, `@file-viewer/vue2.7-full`, and `@file-viewer/vue2.6-full` automatically point to `/file-viewer/vendor/libarchive/worker-bundle.js`, `/file-viewer/vendor/libarchive/libarchive.wasm`, PDF.js, DOCX, PPTX, CAD, Typst, Draw.io, SQLite, and related assets. If you deploy under a different prefix, call `setDefaultFullAssetBaseUrl('/your-prefix/')` during startup, or keep using explicit `options.archive.*`, `options.pdf.*`, `options.typst.*`, and other asset URL overrides.
+Every full package uses `file-viewer/` under the deployment base by default (`/file-viewer/` at the origin root) and automatically points to the PDF.js, DOCX, binary-PPT, PPTX Worker, spreadsheet, CAD, Typst, Draw.io, SQLite, and Archive assets there. If assets live elsewhere, call `setDefaultFullAssetBaseUrl('/your-prefix/')` during startup; explicit `options.*Url` values keep the highest priority. Direct CDN `web-full`, or an intact deployment of its complete `dist/`, resolves all packaged assets relative to the script URL.
 
 For Cloudflare Pages, edge compression is enabled according to the visitor `Accept-Encoding` header. `scripts/deploy-cloudflare-pages.mjs` also Brotli-compresses oversized WASM files before Direct Upload and writes `Content-Encoding: br`, `Vary: Accept-Encoding`, `Content-Type: application/wasm`, and long-term cache headers into `_headers`. This keeps large assets such as the Typst compiler WASM deployable under the original `.wasm` URL. After deployment, verify the live headers with:
 
@@ -161,6 +164,10 @@ pnpm verify:cloudflare-compression
 
 ## Sponsorship
 
-Flyfish Viewer remains Apache-2.0 open source. Sponsorship helps fund compatibility work, private deployment support, and priority issue handling:
+File Viewer-authored source and packages produced by this repository remain Apache-2.0 open source; the bundled `@file-viewer/ppt` runtime retains its independent LICENSE and NOTICE, while other dependencies retain their included licenses. Sponsorship helps fund compatibility work, documentation, examples, offline assets, and long-term maintenance:
 
-- [dev.flyfish.group/sponsor?source=github](https://dev.flyfish.group/sponsor?source=github)
+- [GitHub Sponsors](https://github.com/sponsors/wybaby168) for one-time or recurring contributions
+- [WeChat / Alipay](https://dev.flyfish.group/sponsor?source=github) for convenient domestic one-time support
+- [Enterprise support](https://dev.flyfish.group/shop) for private deployment, custom compatibility work, and committed response expectations
+
+Sponsorship does not change access to open-source features and does not include a service-level agreement unless a published tier explicitly says otherwise.

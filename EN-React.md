@@ -28,7 +28,7 @@ const viewerOptions = {
 }
 ```
 
-Use `styleIsolation:'shadow'` when host global CSS is uncontrolled, low-code resets are present, or micro-frontends share the page. The React package keeps light-DOM compatibility by default. See [Style Isolation And Customization](/en/guide/style-isolation) for tokens and `::part()` customization.
+React uses Shadow DOM by default so host global CSS, low-code resets, and micro-frontend styles cannot break the viewer. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/en/guide/style-isolation) for tokens and `::part()` customization.
 
 Vite projects can add the plugin once to avoid manual preset imports. Vite still requires a one-line plugin registration; after that, `fileViewerRenderers({ copyAssets:true })` auto-discovers installed `@file-viewer/preset-*` packages:
 
@@ -77,6 +77,12 @@ export function Preview() {
     </div>
   )
 }
+```
+
+`@file-viewer/react-full` and `@file-viewer/react-legacy-full` already include `preset-all`; do not install or pass it again. For complete assets, Vite keeps the plugin configuration above and automatically serves/copies the matching payload in dev and build. CRA, Webpack, Rspack, or other non-Vite builds run the Full package's same-version CLI once for the public directory:
+
+```bash
+npx --no-install file-viewer-copy-assets ./public/file-viewer
 ```
 
 Use `formats`, `renderers`, `scan:true`, `inject:false`, or `chunkStrategy:'renderer'` only when the product needs explicit control. The recommended default remains `fileViewerRenderers({ copyAssets:true })`, with installed presets auto-activated by the plugin.
@@ -157,4 +163,4 @@ React Native cannot mount the DOM component directly. Use a `WebView` that loads
 
 ## Vite And Assets
 
-For production bundles, use `@file-viewer/vite-plugin` or run `npx file-viewer-copy-assets ./public/file-viewer` so worker/WASM assets stay self-hosted.
+For Full packages, Vite uses `fileViewerRenderers({ copyAssets:true })`; non-Vite builds use the included `npx --no-install file-viewer-copy-assets ./public/file-viewer`. Both paths keep matching Worker/WASM/font/vendor assets self-hosted under the deployment base.

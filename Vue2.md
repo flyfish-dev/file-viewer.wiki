@@ -9,6 +9,8 @@
   它们面向仍在 Vue2 的业务系统，格式能力、示例文件和 options / 事件语义与 Vue3 包保持一致。
 </p>
 
+> Vue 2 上游已经结束维护。File Viewer 会继续保留 Vue 2.6/2.7 兼容包，但新项目优先使用 Vue 3；安全敏感的存量系统还应单独评估宿主 Vue 2 的 [GHSA-5j4c-8p2g-v4jx](https://github.com/advisories/GHSA-5j4c-8p2g-v4jx)，因为上游没有可用的 Vue 2 修复版本。
+
 ## 安装
 
 ```bash
@@ -35,7 +37,7 @@ const viewerOptions = {
 }
 ```
 
-宿主页面有强全局 CSS、低代码 reset 或微前端样式串扰时，推荐传 `styleIsolation:'shadow'`。Vue2 包默认保持历史兼容；完整隔离模式、tokens 和 `::part()` 定制见 [样式隔离与主题定制](/zh/guide/style-isolation)。
+Vue2 默认使用 Shadow DOM，宿主全局 CSS、低代码 reset 和微前端样式不会破坏工具栏或正文。只有依赖深层 class 覆盖的旧项目才使用 `styleIsolation:'none'`；tokens 和 `::part()` 主题定制见 [样式隔离与主题定制](/zh/guide/style-isolation)。
 
 Vite 项目可以额外加入插件，插件会自动发现已安装的 `@file-viewer/preset-*` 并省去手动 import preset。注意：只安装插件包不会让 Vite 自动运行，仍需要在 `vite.config.ts` 注册一次插件：
 
@@ -73,6 +75,12 @@ import Vue from 'vue'
 import FileViewer from '@file-viewer/vue2.7-full'
 
 Vue.use(FileViewer)
+```
+
+`@file-viewer/vue2.7-full` 和 `@file-viewer/vue2.6-full` 已内置 `preset-all`，不要重复安装或传入。Vite 使用上面的 `copyAssets:true` 后会在 dev/build 自动发布完整同版本资产；Vue CLI、Webpack 4、Rspack、Rollup 等非 Vite 项目运行 Full 包自带的同版本 CLI：
+
+```bash
+npx --no-install file-viewer-copy-assets ./public/file-viewer
 ```
 
 如果是 Vue 2.6 项目，把组件包替换为 `@file-viewer/vue2.6` 或 `@file-viewer/vue2.6-full` 即可。需要更强自定义时，再配置 `formats`、`renderers`、`scan:true`、`inject:false` 或 `chunkStrategy:'renderer'`；常规项目保持 `fileViewerRenderers({ copyAssets:true })` 即可。
@@ -117,7 +125,8 @@ module.exports = {
       alias: {
         '@file-viewer/core/assets$': resolvePackageFile('@file-viewer/core', 'dist/assets.js'),
         '@file-viewer/core/browser$': resolvePackageFile('@file-viewer/core', 'dist/browser.js'),
-        '@file-viewer/core/headless$': resolvePackageFile('@file-viewer/core', 'dist/headless.js')
+        '@file-viewer/core/headless$': resolvePackageFile('@file-viewer/core', 'dist/headless.js'),
+        '@file-viewer/docx$': resolvePackageFile('@file-viewer/docx', 'dist/docx-preview.mjs')
       },
       extensions: ['.mjs', '.js', '.vue', '.json']
     }
@@ -125,7 +134,7 @@ module.exports = {
 }
 ```
 
-示例还包含两个 webpack 4 兼容补丁：`build/rename-pdfjs-webpack-require.cjs` 会处理 PDF.js legacy `.mjs` 自带 webpack 包装代码，避免和宿主 webpack 4 注入的 `__webpack_require__` 同名冲突；`build/babel-transform-import-meta-url.cjs` 负责让 webpack 4 解析 PPTX worker 模块。`scripts/copy-file-viewer-assets.cjs` 会把 PDF/DOCX/PPTX/Excel 的 worker、CMap、WASM 和字体复制到 `public/file-viewer/`。
+`@file-viewer/docx` 的 alias 必须保留：webpack 4 默认优先选择 UMD `browser` 入口，该文件经过 Babel 转译后会丢失 CommonJS 导出，上传 DOCX 时表现为 `renderAsync is not a function`。示例还包含两个 webpack 4 兼容补丁：`build/rename-pdfjs-webpack-require.cjs` 会处理 PDF.js legacy `.mjs` 自带 webpack 包装代码，避免和宿主 webpack 4 注入的 `__webpack_require__` 同名冲突；`build/babel-transform-import-meta-url.cjs` 负责让 webpack 4 解析 PPTX worker 模块。`scripts/copy-file-viewer-assets.cjs` 会把 PDF/DOCX/PPTX/Excel 资产和 `@file-viewer/ppt@0.3.2` 的 ESM、Worker、帧缓存、WASM、CJK 字体、manifest、package metadata、LICENSE、NOTICE 九个文件复制到 `public/file-viewer/`。
 
 `npm run serve` 对应的 `.env.normalServe` 使用 `NODE_ENV=production`，是为了避开 Vue CLI 3.1 dev server 对 HMR 客户端的强注入；真实项目可以先用这个模式确认 `preset-office` 构建链可用，再决定是否保留热更新。
 
@@ -152,6 +161,10 @@ export const viewerOptions = {
     workerJsZipUrl: `${assetBaseUrl}vendor/docx/jszip.min.js`
   },
   presentation: {
+    pptModuleUrl: `${assetBaseUrl}vendor/ppt/index.mjs`,
+    pptWorkerUrl: `${assetBaseUrl}vendor/ppt/worker.mjs`,
+    pptWasmUrl: `${assetBaseUrl}vendor/ppt/ppt-native.wasm`,
+    pptFontUrl: `${assetBaseUrl}vendor/ppt/ppt-font-cjk.otf`,
     workerUrl: `${assetBaseUrl}vendor/pptx/pptx.worker.js`
   },
   spreadsheet: {
@@ -159,6 +172,8 @@ export const viewerOptions = {
   }
 }
 ```
+
+这四个 `ppt*Url` 仅用于这个显式把资产托管在 `public/file-viewer/` 的 Vue CLI 3 兼容示例；复制脚本和 options 已经配套，业务侧不需要再手工拼路径。常规 Vite/full 包会自动发布并解析同一套运行时。
 
 Vue CLI 3 / webpack 4 可以继续使用这条接入路径，但建议面向现代浏览器构建；如果项目仍强依赖 IE11 或旧版 `uglifyjs-webpack-plugin` 压缩全量 Office 依赖链，优先考虑升级压缩器、升级构建链，或改用 `@file-viewer/vue2.6-full` / Web Component IIFE 形态做边界隔离。
 

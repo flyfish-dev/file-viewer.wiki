@@ -6,27 +6,41 @@
 
 Confirm the host container has a stable height and the file has a recognizable extension or explicit `type`.
 
-## A worker or WASM file does not load
+## Does a Full package require a manual asset copy?
 
-Run:
+Not with Vite, and not when the complete `web-full/dist/` directory is deployed. Full packages include `preset-all`, but complete format support also requires their matching Worker, WASM, font, and vendor files to be published. Version `2.1.30` gives every Full package one supported delivery path:
+
+- Vite: enable `fileViewerRenderers({ copyAssets: true })`; dev and build publish matching full-package assets under `<deployment-base>/file-viewer/`.
+- Webpack, Vue CLI, and other tools: run the same-version binary included by the full package:
 
 ```bash
-npx file-viewer-copy-assets ./public/file-viewer
+npx --no-install file-viewer-copy-assets ./public/file-viewer
 ```
 
-Then confirm your server returns the correct MIME type for `.wasm`, `.js`, fonts, and JSON manifests. Strict CSP deployments should serve all viewer assets from the same trusted origin.
+- Custom static prefix: call the full package's `setDefaultFullAssetBaseUrl()` during startup.
+- CDN/IIFE: deploying the complete `@file-viewer/web-full/dist/` directory needs no extra copy. An entry-only build can run the included CLI.
 
-## Why does vue-full still say the libarchive Worker did not load?
+Do not install another `preset-all` or asset copier version beside a full package. Then confirm your server returns the correct MIME type for `.wasm`, `.js`, fonts, and JSON manifests. Strict CSP deployments should serve all viewer assets from the same trusted origin.
 
-Since `2.1.20`, `@file-viewer/vue3-full`, `@file-viewer/vue2.7-full`, and `@file-viewer/vue2.6-full` point Archive, PDF, DOCX, Excel, PPTX, CAD, Typst, Draw.io, SQLite, and related offline assets to `/file-viewer/` by default. In production, confirm these two URLs return the real JavaScript/WASM files instead of a 404 page or an SPA HTML fallback:
+If a Worker or WASM still fails, inspect its URL: the response must be the real asset, not an SPA HTML fallback with status 200.
+
+## How can I verify the DOCX 0.3.26 fixes are active?
+
+The current Word renderer uses `@file-viewer/docx@0.3.26` in both the main thread and the offline Worker. This version fixes overlapping Japanese text and VML text boxes (#155), Apache POI `w:hMerge` table cells (#160), and displaced floating shapes in multi-section documents (#161).
+
+After upgrading, redeploy the matching viewer assets and confirm the browser requests `vendor/docx/docx.worker.js?v=0.3.26` (possibly below your `file-viewer/` base) as JavaScript. Do not reuse a Worker from an older package version. If the old layout remains, purge the CDN or service-worker cache and reload the document.
+
+## Why does a full package still say the libarchive Worker did not load?
+
+Every full package points Archive, PDF, DOCX, Excel, PPTX, CAD, Typst, Draw.io, SQLite, and related offline assets to `file-viewer/` under the deployment base by default. For a root deployment, confirm these example URLs return the real JavaScript/WASM files instead of a 404 page or an SPA HTML fallback:
 
 - `/file-viewer/vendor/libarchive/worker-bundle.js`
 - `/file-viewer/vendor/libarchive/libarchive.wasm`
 
-If your static prefix is not `/file-viewer/`, set it once during startup:
+If assets do not live at `file-viewer/` under the deployment base, set their location once during startup:
 
 ```ts
-import { setDefaultFullAssetBaseUrl } from '@file-viewer/vue3-full'
+import { setDefaultFullAssetBaseUrl } from '@file-viewer/react-full'
 
 setDefaultFullAssetBaseUrl('/your-static-prefix/')
 ```
@@ -64,7 +78,7 @@ pnpm verify:npm-install-smoke
 
 ## Can I deploy without public CDNs?
 
-Yes. Runtime assets are designed to be self-hosted. Draw.io, Typst, CAD, Archive, PDF, DOCX, Spreadsheet, SQLite, and other heavy assets can be copied into your own static directory.
+Yes. Runtime assets are designed to be self-hosted. Full packages publish Draw.io, Typst, CAD, Archive, PDF, DOCX, Spreadsheet, SQLite, and other heavy assets through the Vite plugin or their included same-version `file-viewer-copy-assets` binary; `web-full` can instead deploy its complete `dist/`.
 
 ## Why does every format not expose every toolbar action?
 
