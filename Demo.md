@@ -9,7 +9,7 @@
 </p>
 
 <div class="doc-shot">
-  <img src="https://doc.file-viewer.app/_media/file-viewer-demo-v2.2.4-formats-en.gif" alt="Flyfish Viewer v2.2.4 English demo showing DOCX, PPTX, DWG, interactive 3D STEP, and the file-capsule fusion" width="1200" height="750" loading="lazy" />
+  <img src="https://doc.file-viewer.app/_media/file-viewer-demo-v2.2.5-formats-en.gif" alt="Flyfish Viewer v2.2.5 English demo showing DOCX, PPTX, DWG, interactive 3D STEP, and the file-capsule fusion" width="1200" height="750" loading="lazy" />
   <p class="doc-caption">The current workspace starts with a real DOCX, reveals the file capsule when the top controls are engaged, then opens the sample library and switches renderer pipelines.</p>
 </div>
 
@@ -43,7 +43,7 @@ The demo follows the browser language by default. Chinese browsers open the Chin
 The English demo uses public real-world samples for DOCX, PDF, PPTX, and XLSX, plus local lightweight fixtures for Markdown, text, logs, CSV, JSON, TypeScript, JavaScript, GeoJSON, glTF, and archive nesting. All files are served from the demo origin so enterprise intranet deployments do not depend on public CDNs at runtime.
 
 <div class="doc-shot">
-  <img src="https://doc.file-viewer.app/_media/file-viewer-demo-v2.2.4-samples-en.webp" alt="Flyfish Viewer v2.2.4 English dark sample library with format-specific file icons" width="1440" height="900" loading="lazy" />
+  <img src="https://doc.file-viewer.app/_media/file-viewer-demo-v2.2.5-samples-en.webp" alt="Flyfish Viewer v2.2.5 English dark sample library with format-specific file icons" width="1440" height="900" loading="lazy" />
   <p class="doc-caption">The sample library opens next to the active source, expands one group at a time, and uses coordinated dark-mode icon palettes instead of filtering light assets.</p>
 </div>
 
@@ -83,7 +83,7 @@ pnpm install
 pnpm dev
 ```
 
-The Vite dev server serves the main demo. Open `/compare.html` on the same host to test side-by-side comparison.
+The Vite dev server serves the main demo. Open `/compare.html` on the same host to test side-by-side preview and the jsdiff-powered extracted-text view. DOCX and text files get aligned lines plus character-level additions and removals. PDF work is staged: it follows the PDF text layer, scanned PDFs need OCR, and an incomplete multi-page text layer stops instead of being presented as a complete diff.
 
 ## Production Smoke
 

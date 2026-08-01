@@ -4,8 +4,20 @@
 
 这份日志记录的是当前仓库主线中，对外最值得说明的能力演进。
 
+## `v2.2.5` 文档审阅、打印与 Office 图形渲染补丁 — 2026-08-01
+
+- 文档比对页使用成熟的 `jsdiff` 对两侧提取文字逐行对齐，并在替换行内标记具体字符；提供新增、删除、修改、未变化计数、上下差异导航和“只看差异”。DOCX、Markdown、代码和纯文本是稳定路径；PDF 仅在文本层覆盖完整页面时展示，扫描 PDF 暂不内置 OCR（GitHub #145）。
+- 打印蒙版支持上传本地印章图片，并按实际文档页拖动、缩放、删除和导出到打印 HTML；已有矩形蒙版与多 renderer 页索引保持兼容（GitHub #157）。
+- 文件加载前可以通过统一守卫拒绝或确认来源；PDF 搜索/定位可聚焦真实可见区域，并修复边界框、同步滚动和旋转状态回放（GitHub #151/#154）。
+- Geo renderer 增加天地图矢量、影像与地形底图预设；默认不开启公网请求，业务仍需显式提供可用配置（GitHub #153）。
+- DOCX 页面背景与浮动覆盖层恢复正确层级；PPTX 清理残留图表节点，并修复组合形状中的梯形、平行四边形等几何映射和层级关系。
+- 图片预览新增旋转并优化 Lightbox 缩放/拖动；首页部署修复旧 HTML 缓存被当作 JavaScript 模块返回造成的严格 MIME 报错。
+- Vue 2.6 + Vue CLI 3 / webpack 4 客户样例、Docker 发布上下文、组件构建和公开仓边界均完成完整回归。
+- 54 个 npm 目标、208 个扩展名和 25 条预览链路保持不变。
+
 ## `v2.2.4` DOCX/CAD 运行时与沉浸式预览稳定性补丁 — 2026-07-28
 
+- Vue 2.6 + Vue CLI 3 / webpack 4 客户样例改为真实 `preset-office` 加图片、视频、CAD、3D 的显式补充装配；PDF.js legacy 模块会整体隔离内部 `modules`、`module_cache`、`exports`、`require` 四个 webpack runtime 标识，避免首次 PDF 初始化污染宿主导出、重选文件后从 `undefined` 读取 `createFileViewerTranslator`。DOCX ESM alias、同一本地 PDF 连续选择、图片和视频真实浏览器回归同步固化。
 - Word 链路升级到 `@file-viewer/docx@0.3.26`。日文模板的东亚字体回退、行高和 VML 文本框不再导致字符重叠（GitHub #155）；Apache POI 输出的兼容 OOXML `w:hMerge restart/continue` 会规范化为真实列跨度，异常孤立 continuation 仍保持可读（GitHub #160）；多分节中文简历中的浮动形状、定位尺寸和页内内容流恢复原有关系，目录不再被挤压错位（GitHub #161）。主线程与离线 Worker 使用同一版本，并用 `0.3.26` 资源查询参数避免旧 Worker 缓存残留。
 - CAD 链路使用 npm `latest` 的 `@flyfish-dev/cad-viewer@0.8.0`。底层引擎新增 BOM 提取与表格安全的 CSV/JSON 导出接口，收紧 DWG/DXF 元数据边界，并把 LibreDWG WASM 升级到 0.7.9；复杂线型 STYLE 引用为空时，合法图纸不再因解析异常而无法加载。
 - Word 链路升级到 `@file-viewer/docx@0.3.23`。东亚语言和主题字体按文档语言脚本解析并保留可靠的系统字体回退，悬挂制表位、目录缩进和 HTML 样式属性的渲染更接近 Word；Worker 与主线程继续使用同一解析行为。
