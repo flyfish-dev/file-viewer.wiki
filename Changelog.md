@@ -4,6 +4,24 @@
 
 这份日志记录的是当前仓库主线中，对外最值得说明的能力演进。
 
+## `v2.2.8` 大表格、OFD 首屏与二进制 PPT 观感修复 — 2026-08-11
+
+- Spreadsheet 自动列宽只对有界行集取样，避免每次适配时全量遍历大工作表。76 MB、259,702 行真实 XLSX 在修复后完成解析、布局和浏览器渲染（GitHub #173）。#193 的原始样例为 38,732,752 字节、100,545 行 × 20 列，worksheet 与 sharedStrings 解压后合计约 108 MB；冷首屏 4.194 秒，末行虚拟滚动、100,545 / 100,545 行缓存和无控制台错误均完成验证。
+- OFD 页面在初始布局完成前禁用 transform transition，第一帧稳定后再恢复缩放动画；减少动效偏好仍被完整尊重（GitHub #194）。
+- `@file-viewer/ppt@0.3.3` 保留开源二进制 PPT 强制水印，但从重复斜向覆盖改为单个右下角标记，在批准的空白帧 fixture 中覆盖像素从 9,145 减少到 644。水印仍由 native 最终帧合成且无关闭通道。
+- PPT 水印的尺寸按 1x/2x/3x 设备像素比整数增长，避免 Retina 与其他高分屏上的半像素边缘；三种 DPR 均通过真实浏览器渲染和像素区域证明。
+- PDF 缩放锚点（GitHub #191）和 HTML-in-WordDocument 旧版 DOC 容错（GitHub #192）随本版完成 GitHub Release、组件仓、Demo、文档、官网、Docker 与 npm 的统一分发。
+- 官网可交互预览的 pointer ownership、悬停切换与移动端入口完成回归；发布工具对 npm 短暂超时、未确定 registry 状态和中断后续传改为显式保护。
+- 能力矩阵保持 54 个 npm 目标、208 个扩展名和 25 条预览链路。
+
+## `v2.2.7` PDF 缩放定位与旧版 Word 容错补丁 — 2026-08-11
+
+- PDF 工具栏的放大、缩小和 API 缩放会先记录当前页与页内可视比例，再在 PDF.js 完成重新布局后恢复同一锚点；连续点击也不会短暂切换活动页（GitHub #191）。
+- 部分扩展名为 `.doc` 的文件实际是 CFB 容器，`WordDocument` 流中保存 GB18030/UTF-8 HTML 且没有 `0Table`/`1Table`。解析器现在会在 FIB 之前识别这种明确格式，过滤脚本等不安全内容并转换为正常 AST，不再报 `Missing table stream`（GitHub #192）。
+- `flyfish-dev/docjs` 所属仓库同步当前 legacy DOC 引擎，并独立通过表格、WPS、OfficeArt 图片、文本框 story 和 HTML-in-WordDocument 样例回归。
+- 官网的文件预览 Hero 增加可交互卡片、悬停焦点和主题切换，同时收紧桌面与移动端的信息层级。
+- 54 个 npm 目标、208 个扩展名和 25 条预览链路保持不变。
+
 ## `v2.2.6` 大文件、分页导航与 Office 交互稳定性补丁 — 2026-08-10
 
 - Spreadsheet 会在解析阶段按真实单元格收紧异常 worksheet dimensions，避免格式化到整张工作表的文件造成巨量空行/列；图表发现改为读取 worksheet relationship，不再重复把大型 worksheet XML 解压为字符串（GitHub #173/#175）。
