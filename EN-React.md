@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/quickstart-react.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/quickstart-react.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # React Integration
 
@@ -28,7 +28,7 @@ const viewerOptions = {
 }
 ```
 
-React uses Shadow DOM by default so host global CSS, low-code resets, and micro-frontend styles cannot break the viewer. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/en/guide/style-isolation) for tokens and `::part()` customization.
+React uses Shadow DOM by default so host global CSS, low-code resets, and micro-frontend styles cannot break the viewer. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/guide/style-isolation) for tokens and `::part()` customization.
 
 Vite projects can add the plugin once to avoid manual preset imports. Vite still requires a one-line plugin registration; after that, `fileViewerRenderers({ copyAssets:true })` auto-discovers installed `@file-viewer/preset-*` packages:
 

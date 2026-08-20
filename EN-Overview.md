@@ -1,18 +1,18 @@
-<!-- Generated from docs/en/guide/overview.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/overview.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Overview
 
 <div class="doc-kicker">One Component, One Line, Fast Integration</div>
 
 <p class="doc-lead">
-  Flyfish Viewer is a modular, offline-first file preview ecosystem for product teams that need reliable attachment preview inside real web applications.
+  File Viewer by Flyfish is a modular, offline-first file preview ecosystem for product teams that need reliable attachment preview inside real web applications.
 </p>
 
 ## What It Solves
 
-Flyfish Viewer lets users preview business attachments without downloading every file or sending private documents to a conversion backend. It covers Office documents, PDF/OFD, Typst, CAD, EDA, archives, email, diagrams, mind maps, 3D, media, code, and structured data through lazy renderer packages.
+File Viewer by Flyfish lets users preview business attachments without downloading every file or sending private documents to a conversion backend. It covers Office documents, PDF/OFD, Typst, CAD, EDA, archives, email, diagrams, mind maps, 3D, media, code, and structured data through lazy renderer packages.
 
-The current registry declares **208 extensions** across **25 preview pipelines**.
+The canonical catalog declares **221 registered extensions** across **32 preview pipelines**: **221 stable** and **0 experimental**.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Most products do not need every heavy engine on first load. Install a minimal re
 
 The bundler-neutral path is `options.preset` / `options.renderers`: import the preset or renderer package and pass it to the component. In Vite projects, `@file-viewer/vite-plugin` is an optional assembly layer that removes manual imports after one plugin registration. It auto-discovers installed `@file-viewer/preset-*` packages and injects the matching capability registry, so the default Vite setup is still `fileViewerRenderers({ copyAssets:true })`. Use `@file-viewer/preset-all` for the fastest full-capability start, or explicit `formats`, `renderers`, `scan:true`, and `inject:false` only when a product needs strict bundle control.
 
-Every standard component uses Shadow DOM by default so uncontrolled host CSS cannot break the viewer. Theme customization stays stable through `--file-viewer-*` tokens and `::part()`; use `options.styleIsolation:'none'` only for legacy deep overrides. See [Style Isolation And Customization](/en/guide/style-isolation).
+Every standard component uses Shadow DOM by default so uncontrolled host CSS cannot break the viewer. Theme customization stays stable through `--file-viewer-*` tokens and `::part()`; use `options.styleIsolation:'none'` only for legacy deep overrides. See [Style Isolation And Customization](/guide/style-isolation).
 
 ## Main Entry Points
 

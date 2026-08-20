@@ -1,11 +1,11 @@
-<!-- Generated from docs/en/guide/distribution.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/distribution.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Distribution
 
 <div class="doc-kicker">npm, GitHub, Releases, Self-hosting</div>
 
 <p class="doc-lead">
-  Flyfish Viewer is distributed through standard npm packages, public GitHub repositories, release downloads, and self-hostable worker/WASM assets.
+  File Viewer by Flyfish is distributed through standard npm packages, public GitHub repositories, release downloads, and self-hostable worker/WASM assets.
 </p>
 
 ## npm Registry

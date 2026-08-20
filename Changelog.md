@@ -1,8 +1,24 @@
-<!-- Generated from docs/changelog.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/zh/changelog.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # 更新日志
 
 这份日志记录的是当前仓库主线中，对外最值得说明的能力演进。
+
+## `v2.3.0` Office/iWork 扩展与真实文件修复 — 2026-08-20
+
+- 将 Pages、Numbers、Keynote、WordPerfect、Hangul、DBF、FB2、XLA/XLAM 与 POT 纳入稳定格式矩阵；当前唯一目录包含 221 个扩展名和 32 条预览链路。
+- 修复 Excel Office 365/WPS 单元格内嵌图片、工作簿绘图、文件原始列宽、Shadow DOM 列宽拖拽，并支持双击图片放大。
+- DOCX 引擎升级到 `@file-viewer/docx@0.3.27`，修复复杂框架、分节、定位页面和锚定内容；Worker 缓存参数同步到实际运行时版本。
+- 加固 PPTX Worker 输出、Markdown 渲染、压缩包文件名解码、包依赖与离线 Worker/WASM 交付。
+- 源码和 GitHub Release 版本为 v2.3.0；由于 npm 版本不可覆盖，Office 与 Full 更正包使用 2.3.2 补丁线。
+
+## `v2.2.9` PPTX 与 Markdown 渲染安全补丁 — 2026-08-13
+
+- PPTX Worker 产生的 HTML、SVG、内联样式与全局 CSS 在进入预览 DOM 前统一经过严格净化；外部媒体/矢量资源 URL、危险链接协议、事件属性、脚本、全局选择器和不安全 CSS 声明会被移除。
+- PPTX XML 中的超链接 tooltip、形状属性、颜色与字体字段获得入口级校验；正常本地片段、base64 图片、blob 媒体和生成类规则保持可用。
+- Markdown 的 Marked 输出改为先经 DOMPurify 再插入文档，新窗口链接自动使用 `noopener noreferrer`；DOMPurify 3.4.13 与 Mermaid 11.16.1 同步进入直接依赖。
+- 自托管 Chromium 门禁同时覆盖恶意 Markdown、伪造 PPTX Worker 与真实恶意 PPTX Worker，验证普通/虚拟化两条渲染路径均不执行脚本、不污染全局样式且不发起攻击者控制的请求。
+- 54 个 npm 目标、208 个扩展名和 25 条预览链路保持不变。
 
 ## `v2.2.8` 大表格、OFD 首屏与二进制 PPT 观感修复 — 2026-08-11
 
@@ -427,7 +443,7 @@
 
 ### 当前主线 生态接入文档全量对齐
 
-- 新增 [生态组件总览](Ecosystem)，集中说明 `@file-viewer/core`、`@file-viewer/pptx`、Vanilla JS / Pure Web、Vue3、Vue2.7、Vue2.6、React、React Legacy、jQuery、Svelte 和历史兼容包的选型边界
+- 新增 [生态组件总览](EN-Ecosystem)，集中说明 `@file-viewer/core`、`@file-viewer/pptx`、Vanilla JS / Pure Web、Vue3、Vue2.7、Vue2.6、React、React Legacy、jQuery、Svelte 和历史兼容包的选型边界
 - 文档站导航、快速开始、Vue2/React/Pure Web 接入、组件用法、FAQ、发布分发和开发发版说明统一改为 `@file-viewer/*` 标准包名优先
 - 补齐 Svelte 组件/action、jQuery 插件、Pure Web script 标签、Core 自定义接入、离线 viewer assets 和统一 controller API 示例
 - 修正 React 文档中的事件参数为标准 `onEvent`，并明确 React Legacy、Vue2.6、PPTX 引擎和离线资源复制流程
@@ -645,7 +661,7 @@
 
 ### 文档站与交付说明完善
 
-- 重写 README 与 VitePress 文档结构
+- 重写 README 与旧版文档结构
 - 增加 Demo 说明、本地开发与打包说明
 - 补充截图、接入建议与发布前检查清单
 

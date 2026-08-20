@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/ecosystem.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/ecosystem.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Ecosystem Packages
 
@@ -8,7 +8,7 @@
   New integrations should prefer the standard <code>@file-viewer/*</code> packages.
   Historical <code>@flyfish-group/*</code> names remain available for existing users.
   Each package line keeps the host framework native while presets and renderers make format capability and install boundaries explicit.
-  The v2.2.8 release maintains 54 npm targets over one 208-extension, 25-pipeline capability matrix.
+  The current source tree maintains 57 npm targets over one 221-extension, 32-pipeline capability matrix; all 221 extensions are stable and none are experimental.
 </p>
 
 ## Recommended Packages
@@ -120,7 +120,7 @@ Standard component packages depend on the lightweight core foundation by default
 Install only the renderer packages your product needs, use `@file-viewer/preset-lite` / `@file-viewer/preset-office` / `@file-viewer/preset-engineering` for product-shaped bundles, or pass `@file-viewer/preset-all` when you want the complete official demo capability matrix.
 For example, PowerPoint preview is provided by `@file-viewer/renderer-presentation`, which routes binary `.ppt` to the native-WASM `@file-viewer/ppt@0.3.3` engine and PPTX/PPTM/POTX/POTM/PPSX/PPSM to the separate `@file-viewer/pptx` Worker engine. Neither engine enters the core-only install.
 
-Style isolation is controlled by the shared `options.styleIsolation` field. Every standard component defaults to Shadow DOM so host global CSS cannot break the viewer. Customize with `--file-viewer-*` tokens plus `::part()`; use `styleIsolation:'none'` only as a legacy light-DOM escape hatch. See [Style Isolation And Customization](/en/guide/style-isolation).
+Style isolation is controlled by the shared `options.styleIsolation` field. Every standard component defaults to Shadow DOM so host global CSS cannot break the viewer. Customize with `--file-viewer-*` tokens plus `::part()`; use `styleIsolation:'none'` only as a legacy light-DOM escape hatch. See [Style Isolation And Customization](/guide/style-isolation).
 
 ## Vite Auto Assembly
 
@@ -181,6 +181,12 @@ const options = {
 ```
 
 Use `preset-lite` for lightweight attachments, `preset-engineering` for CAD / 3D / Typst / EDA / data assets, and `preset-all` for the full sample matrix or all-format admin workbenches. Add `preset:'auto'` or `autoPresets:true` when you also enable `scan:true`, so installed presets and source hints work together. `copyAssets:true` copies Worker, WASM, PDF fonts, CAD, Typst WASM/fonts, Archive, and Data assets into your deployment directory so private intranet deployments do not depend on public CDNs.
+
+<span id="react-legacy"></span>
+
+## React Legacy
+
+React 16.8 and 17 projects use `@file-viewer/react-legacy` or `@file-viewer/react-legacy-full`. They keep the same props, controller, event, renderer, and preset contracts as the current React packages while avoiding a React 18 runtime requirement. See the [React integration guide](EN-React) for the shared API and migration boundary.
 
 ## jQuery
 

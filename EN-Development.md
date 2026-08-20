@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/development.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/development.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Local Development
 

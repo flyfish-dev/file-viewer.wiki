@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/on-demand-renderers.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/on-demand-renderers.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Modular And On-demand Renderers
 

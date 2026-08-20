@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/quickstart.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/quickstart.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Quickstart
 
@@ -19,7 +19,7 @@
 | 4 | Pass the source and options | Use `url="/files/demo.pdf"` or a real `File`; standard packages pass a preset through `options`, while full packages can start with theme, toolbar, watermark, and business options only. |
 | 5 | Confirm style isolation | Every standard component defaults to Shadow DOM. Customize with tokens / `::part()` and use `options.styleIsolation:'none'` only for legacy deep overrides. |
 
-This page keeps the shortest runnable paths. See [Component Options](EN-Usage) for the full API, renderer package matrix, toolbar, watermark, print, search, lifecycle, and guard options. See [Style Isolation And Customization](/en/guide/style-isolation) for Shadow DOM, tokens, and parts. See [Modular Assembly](EN-On-Demand-Renderers) for on-demand renderers and the Vite plugin.
+This page keeps the shortest runnable paths. See [Component Options](EN-Usage) for the full API, renderer package matrix, toolbar, watermark, print, search, lifecycle, and guard options. See [Style Isolation And Customization](/guide/style-isolation) for Shadow DOM, tokens, and parts. See [Modular Assembly](EN-On-Demand-Renderers) for on-demand renderers and the Vite plugin.
 
 <div class="doc-callout">
   <strong>Mobile note:</strong> for H5 and mobile browsers, give the viewer host a stable height such as <code>height:100dvh; min-height:0</code>, and prefer <code>toolbar.position:'bottom-right'</code>. React Native should load a WebView-based H5 viewer route; the DOM component cannot mount directly into native RN views. See the <a href="EN-React#mobile-h5-and-react-native-webview">React mobile example</a>.
@@ -489,3 +489,7 @@ The main demo opens at the Vite dev server URL. The zero-dependency iframe entry
 ### Japanese locale
 
 Use `locale: 'ja-JP'` to force Japanese. The default `auto` mode checks the complete `navigator.languages` preference list and selects Japanese for `ja`, `ja-JP`, and other Japanese language tags. Unsupported browser locales fall back to English.
+
+### German locale
+
+Use `locale: 'de-DE'` to force German. The default `auto` mode checks the complete `navigator.languages` preference list and selects German for `de`, `de-DE`, and other German language tags. Unsupported browser locales fall back to English.

@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/docker.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/docker.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Docker Deployment
 

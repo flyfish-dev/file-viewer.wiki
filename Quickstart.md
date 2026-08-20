@@ -1,57 +1,72 @@
-<!-- Generated from docs/guide/quickstart.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/zh/guide/quickstart.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
-# Quickstart
+# 快速开始
 
 <div class="doc-kicker">Get Running Fast</div>
 
 <p class="doc-lead">
-  If your first goal is to see the viewer running, this page starts with the shortest runnable path.
-  Pick the native component package first, then add the preset or renderer that matches your file types; after that, tune on-demand assembly, offline assets, and toolbar behavior.
+  如果你现在最想做的是“尽快看到效果”，这一页会先给最短可运行路径。
+  先选生态组件，再按业务文件类型选择 preset 或 renderer；跑通后再进入按需装配、离线资源和工具栏定制。
 </p>
 
-## Five-step Integration
+## 五步接入
 
-| Step | Decision | Fast answer |
+| 步骤 | 做什么 | 最短答案 |
 | --- | --- | --- |
-| 1 | Pick the component package | Use standard packages such as `@file-viewer/web`, `@file-viewer/vue3`, or `@file-viewer/react` for the lightest entry; full packages include the complete renderer matrix. |
-| 2 | Pick the capability layer | Standard packages receive `preset-lite`, `preset-office`, `preset-engineering`, or `preset-all` through options; full packages enable the complete matrix by default. |
-| 3 | Publish runtime assets | Full packages use `copyAssets:true` with Vite; other build tools run `npx --no-install file-viewer-copy-assets ./public/file-viewer` so every Worker/WASM format is available. |
-| 4 | Pass the source and options | Use `url="/files/demo.pdf"` or a real `File`; standard packages pass a preset through `options`, while full packages can start with theme, toolbar, watermark, and business options only. |
-| 5 | Confirm style isolation | Every standard component defaults to Shadow DOM. Customize with tokens / `::part()` and use `options.styleIsolation:'none'` only for legacy deep overrides. |
+| 1 | 选生态组件 | 最轻入口用 `@file-viewer/web` / `@file-viewer/vue3` / `@file-viewer/react` 等标准包；一步到位用 `@file-viewer/web-full` / `@file-viewer/vue3-full` / `@file-viewer/react-full` 等 full 包 |
+| 2 | 选格式能力 | 标准包按需注入 `preset-lite`、`preset-office`、`preset-engineering` 或 `preset-all`；full 包默认已启用完整矩阵 |
+| 3 | 发布运行时资产 | full 包在 Vite 中使用 `copyAssets:true`；其它构建工具运行 `npx --no-install file-viewer-copy-assets ./public/file-viewer`，保证 Worker / WASM 格式完整可用 |
+| 4 | 传入文件和 options | `url="/files/demo.pdf"` 或 `file={file}`，标准包把 `preset` 放进 `options`，full 包可直接传主题、工具栏、水印等业务配置 |
+| 5 | 确认样式隔离 | 宿主 CSS 不可控时优先 Web Component / full 默认 Shadow DOM；框架组件可传 `options.styleIsolation:'shadow'` |
 
-This page keeps the shortest runnable paths. See [Component Options](Usage) for the full API, renderer package matrix, toolbar, watermark, print, search, lifecycle, and guard options. See [Style Isolation And Customization](/guide/style-isolation) for Shadow DOM, tokens, and parts. See [Modular Assembly](On-Demand-Renderers) for on-demand renderers and the Vite plugin.
+本页只保留最短可运行路径。完整 options、renderer 包清单和工具栏/水印/打印/搜索等参数见 [组件用法](Usage)，样式隔离与主题定制见 [样式隔离与主题定制](/zh/guide/style-isolation)，按需装配和 Vite 插件细节见 [模块化与按需装配](On-Demand-Renderers)。
+
+## 先选接入路线
+
+| 方案 | 适合谁 | 优点 | 你应该看哪页 |
+| --- | --- | --- | --- |
+| 纯 JS 集成 | 非框架页面、微前端壳、任意 Web 系统 | `<flyfish-file-viewer>` 原生组件，也可用 `mountViewer` 命令式挂载 | [纯 JS 集成](Vanilla-JS) |
+| Vue3 组件集成 | Vue 3 项目 | 主推组件体验，完整渲染能力直接进入 Vue 应用 | [Vue3 集成](Vue3) |
+| Vue2 组件集成 | Vue2.7 / Vue2.6 项目 | 保留旧业务栈，体验与 Vue3 一致 | [Vue2 集成](Vue2) |
+| React 组件集成 | React 16.8 / 17 / 18 / 19 项目 | 原生 React 组件，props、事件和 ref 都能直接调试 | [React 集成](React) |
+| jQuery / Svelte | 老后台、SvelteKit 或轻量页面 | 独立标准组件包，复用同一套 core 和 options | [生态组件总览](Ecosystem) |
+| Core / PPT / PPTX 引擎 | 自研组件、深度二开、单独验证演示文稿链路 | framework-neutral 能力与彼此隔离的二进制 PPT、PPTX renderer 包 | [生态组件总览](Ecosystem) |
 
 <div class="doc-callout">
-  <strong>Mobile note:</strong> for H5 and mobile browsers, give the viewer host a stable height such as <code>height:100dvh; min-height:0</code>, and prefer <code>toolbar.position:'bottom-right'</code>. React Native should load a WebView-based H5 viewer route; the DOM component cannot mount directly into native RN views. See the <a href="React#mobile-h5-and-react-native-webview">React mobile example</a>.
+  <strong>推荐经验:</strong> 先用标准组件包和一个明确的 preset 跑通业务文件，例如 Vue3 + preset-office；确认格式范围后，再收敛到 preset-lite、单 renderer，或扩展到 preset-engineering / preset-all。core 负责底层预览能力和 API，各生态组件负责原生接入体验。
 </div>
 
-## Pick The Capability Layer First
+<div class="doc-callout">
+  <strong>移动端提示:</strong> H5 / 手机浏览器场景请给预览容器设置明确高度，例如 <code>height:100dvh; min-height:0</code>，工具栏建议使用 <code>toolbar.position:'bottom-right'</code>。React Native 请通过 WebView 承载 H5 预览页，DOM 版组件不能直接挂在原生 RN 视图中。详细示例见 <a href="React#移动端--h5--react-native-webview">React 移动端接入</a>。
+</div>
 
-Installing a standard component package such as `@file-viewer/vue3`, `@file-viewer/react`, or `@file-viewer/web` is the lightest path. It gives you the native framework component, types, controller APIs, and the core foundation; it does not install every heavy PDF, Office, CAD, Typst, archive, or engineering renderer by default.
+## 先理解安装边界
 
-If you want to validate the complete official demo capability first, use a full package. Full packages already include `@file-viewer/preset-all`; do not install or pass another preset. Complete npm support also includes matching Worker, WASM, font, and vendor assets: Vite publishes them automatically, while other build tools run the same-version CLI included by every full package. For CDN / script-tag pages, prefer `@file-viewer/web-full`: direct jsDelivr/unpkg usage, or an intact mirror of the complete `dist/` directory, resolves every asset relative to the script URL and needs no copy command.
+直接安装 `@file-viewer/vue3`、`@file-viewer/react`、`@file-viewer/web` 这类标准组件包是最轻的接入方式，它们只提供当前框架的原生组件、类型、controller 和 core 基础能力，不会默认把 PDF、Office、CAD、Typst、压缩包等重型渲染依赖全部装进业务项目。
 
-| Mode | Install | Notes |
+如果你的目标是完整验收所有格式，可以使用 full 包。full 包已内置 `@file-viewer/preset-all`，不要重复安装或传入 preset。npm 项目的完整格式支持还包括同版本 Worker、WASM、字体和 vendor 资源：Vite 自动发布，其他构建工具运行每个 full 包自带的同版本复制 CLI。CDN / script 标签场景优先使用 `@file-viewer/web-full`；直接使用 jsDelivr / unpkg，或完整镜像整个 `dist/` 目录时，脚本会按自身 URL 定位所有资源，无需复制。
+
+| 模式 | 安装示例 | 特点 |
 | --- | --- | --- |
-| Light standard package | `npm i @file-viewer/vue3 @file-viewer/preset-office` | Pick exactly the preset / renderer your product needs |
-| Complete full package | `npm i @file-viewer/vue3-full` | Includes `preset-all`; publish runtime assets under `<deployment-base>/file-viewer/` for complete support |
-| CDN full | `https://unpkg.com/@file-viewer/web-full@latest/dist/flyfish-file-viewer-web-full.iife.js` | No local install, ideal for script-tag validation |
+| 最轻标准包 | `npm i @file-viewer/vue3 @file-viewer/preset-office` | 按业务选择 preset / renderer，安装体积最可控 |
+| 完整 full 包 | `npm i @file-viewer/vue3-full` | 内置 `preset-all`；再按构建工具把运行时资产发布到 `<部署基址>/file-viewer/` |
+| CDN full | `https://unpkg.com/@file-viewer/web-full@latest/dist/flyfish-file-viewer-web-full.iife.js` | 无需本地安装，适合传统页面快速试跑完整矩阵 |
 
-Add a preset or a single renderer package for the file formats your product actually needs:
+需要预览具体文件格式时，再选择一个 preset 或单独 renderer:
 
-| Package | Coverage | Best fit |
+| 能力包 | 覆盖范围 | 推荐场景 |
 | --- | --- | --- |
-| `@file-viewer/preset-lite` | Text, Markdown, code, image, audio, video | Lightweight attachment preview |
-| `@file-viewer/preset-office` | PDF, Word, Excel, PowerPoint, OFD, RTF, OpenDocument | OA, approvals, knowledge bases, contracts |
-| `@file-viewer/preset-engineering` | CAD, 3D, drawing, XMind, Geo, Typst, Archive, Data, EDA | Engineering, R&D, design assets |
-| `@file-viewer/preset-all` | Full official demo matrix | Demos and internal all-format workbenches |
-| Single renderer | For example `@file-viewer/renderer-pdf` or `@file-viewer/renderer-word` | Minimal custom format cuts |
+| `@file-viewer/preset-lite` | 文本、Markdown、代码、图片、音频、视频 | 常见轻附件、IM / 工单附件 |
+| `@file-viewer/preset-office` | PDF、Word、Excel、PowerPoint、OFD、RTF、OpenDocument | OA、审批、知识库、合同归档 |
+| `@file-viewer/preset-engineering` | CAD、3D、绘图、XMind、Geo、Typst、Archive、Data、EDA | 工程图纸、研发附件、设计资产 |
+| `@file-viewer/preset-all` | 官方 Demo 的完整格式矩阵 | 演示站、内部全格式附件中心 |
+| 单个 renderer | 例如 `@file-viewer/renderer-pdf`、`@file-viewer/renderer-word` | 只需要少数格式、追求最小依赖 |
 
-The most stable integration path is to import a preset or renderer explicitly and pass it through `options.preset` / `options.renderers`. This works in Webpack, Rspack, Rollup, Umi, classic multi-page apps, micro-frontends, and internal component libraries. Vite projects can add `@file-viewer/vite-plugin` later to remove manual imports and copy offline assets automatically.
+最稳定的通用接入方式是显式 import preset 或 renderer，并通过 `options.preset` / `options.renderers` 注入给组件。这个方案不依赖 Vite，适用于 Webpack、Rspack、Rollup、Umi、传统多页应用、微前端壳和内部组件库。Vite 项目可以再使用 `@file-viewer/vite-plugin` 省去手动 import，并自动复制离线资源。
 
-### Universal Setup: Inject options.preset
+### 通用方案：options.preset 注入
 
-Install the component package and one preset:
+安装当前生态组件包和一个 preset：
 
 ```bash
 pnpm add @file-viewer/vue3 @file-viewer/preset-office
@@ -68,13 +83,13 @@ export const viewerOptions = {
 }
 ```
 
-Pass the same options object to your framework component:
+组件层只需要传同一份 options：
 
 ```vue
 <file-viewer url="/files/demo.docx" :options="viewerOptions" />
 ```
 
-Multiple capability bundles use the same `preset` field as an array, so applications do not need a second option name:
+多个能力包直接组合到同一个 `preset` 字段，不需要再学习第二个 options 名称：
 
 ```ts
 import officePreset from '@file-viewer/preset-office'
@@ -86,7 +101,7 @@ export const viewerOptions = {
 }
 ```
 
-For the smallest exact cut, skip presets and install a single renderer:
+只需要少数格式时，跳过 preset，直接安装单 renderer：
 
 ```bash
 pnpm add @file-viewer/vue3 @file-viewer/renderer-pdf
@@ -101,13 +116,13 @@ export const viewerOptions = {
 }
 ```
 
-If a file extension is supported but the required renderer is not assembled, the viewer shows an install-oriented hint instead of a vague unsupported state.
+如果打开的是支持矩阵内但未装配的格式，预览器会给出应该安装哪个 preset / renderer 的提示；只有真正不在矩阵中的扩展名才提示不支持。
 
-### Complete Setup: Full Packages
+### 一步到位：full 包
 
-Full packages are for teams that want the complete format experience first and can optimize package size later. They expose the same props, events, controller APIs, and options as standard packages, with `preset-all` built in and enabled by default. Do not install another preset:
+full 包适合希望先获得完整格式体验、再按业务优化体积的团队。它们与标准包暴露同样的 props、事件、controller 和 options，已内置并默认启用 `preset-all`，不要再安装其它 preset：
 
-| Ecosystem | Full package | Standard package |
+| 生态 | full 包 | 标准包 |
 | --- | --- | --- |
 | Vanilla JS / Web Component | `@file-viewer/web-full` | `@file-viewer/web` |
 | Vue 3 | `@file-viewer/vue3-full` | `@file-viewer/vue3` |
@@ -132,10 +147,10 @@ import { FileViewer } from '@file-viewer/vue3-full'
 </template>
 ```
 
-Each framework keeps its native integration API; do not copy the Vue component syntax across stacks:
+各框架继续使用自己的原生接入 API，不能照搬 Vue 组件写法：
 
 ```ts
-// Vue 2.7; use @file-viewer/vue2.6-full with Vue 2.6.
+// Vue 2.7；Vue 2.6 改用 @file-viewer/vue2.6-full。
 import Vue from 'vue'
 import FileViewerPlugin from '@file-viewer/vue2.7-full'
 Vue.use(FileViewerPlugin)
@@ -160,7 +175,7 @@ installFileViewer($)
 $('#viewer').fileViewer({ url: '/files/contract.pdf' })
 ```
 
-Every full package defaults its runtime asset base to `file-viewer/` under the deployment base (`/file-viewer/` at the origin root) and pre-fills Archive, PDF, DOCX, Excel, PPTX, CAD, Typst, Draw.io, and SQLite asset URLs. Vite projects register the plugin once to publish complete assets in development and production:
+所有 full 包默认把运行时资产根设为部署基址下的 `file-viewer/`（根部署即 `/file-viewer/`），并自动补齐 Archive、PDF、DOCX、Excel、二进制 PPT、PPTX、CAD、Typst、Draw.io 和 SQLite 等资源 URL。Vite 项目注册下面的插件即可在开发与生产构建中自动发布完整资源：
 
 ```ts
 import { fileViewerRenderers } from '@file-viewer/vite-plugin'
@@ -170,17 +185,17 @@ export default {
 }
 ```
 
-Webpack, Rspack, Rollup, Vue CLI, Umi, and classic multi-page projects run the same-version CLI included by the full package:
+Webpack、Rspack、Rollup、Vue CLI、Umi 和传统多页项目运行 full 包自带的同版本 CLI：
 
 ```bash
 npx --no-install file-viewer-copy-assets ./public/file-viewer
 ```
 
-The complete `web-full` `dist/` already carries assets and can be deployed without this command; entry-only builds run the included CLI.
+`web-full` 的完整 `dist/` 已携带 assets，可直接部署而不运行上述命令；只提取入口模块时运行随包 CLI。
 
-Without `file-viewer/` under the deployment base, lightweight formats and a few compatibility paths may still work, but CAD, Typst, RAR/7z/encrypted archives, Draw.io, SQLite, PDF CMaps/fonts, and similar pipelines are not complete.
+缺少部署基址下的 `file-viewer/` 时，轻量格式和少数兼容路径可能仍能使用，但 CAD、Typst、RAR/7z/加密压缩包、Draw.io、SQLite、PDF CMap/字体等不能保证完整，因此不属于 full 包的完整格式支持。
 
-If your static prefix is different, set the default base once during application startup:
+如果你的静态目录不是 `/file-viewer/`，在应用启动前改一次默认 base 即可：
 
 ```ts
 import { setDefaultFullAssetBaseUrl } from '@file-viewer/vue3-full'
@@ -188,11 +203,11 @@ import { setDefaultFullAssetBaseUrl } from '@file-viewer/vue3-full'
 setDefaultFullAssetBaseUrl('/static/file-viewer/')
 ```
 
-Explicit options such as `options.archive.workerUrl` or `options.pdf.workerUrl` still win, which keeps tenant-specific or staged static paths easy to override.
+显式传入的 `options.archive.workerUrl`、`options.pdf.workerUrl` 等仍然优先级更高，方便灰度或多租户静态路径覆盖。
 
-### CDN Full: Complete Script-Tag Trial
+### CDN full：完整能力快速试跑
 
-No-build pages can load the full CDN bundle directly. Direct jsDelivr/unpkg usage, or an intact deployment of the complete `dist/` directory under one static prefix, needs no asset copy command. Copying only the entry IIFE is not a complete deployment.
+无构建工具或临时验证页面可以直接使用 CDN full 包。直接使用 jsDelivr / unpkg，或把整个 `dist/` 目录原样部署到同一静态前缀时，无需执行资产复制；只复制入口 IIFE 文件不属于完整部署。
 
 ```html
 <div id="viewer" style="height:720px"></div>
@@ -209,7 +224,7 @@ No-build pages can load the full CDN bundle directly. Direct jsDelivr/unpkg usag
 </script>
 ```
 
-The Custom Element route is available as well:
+也可以使用原生组件写法：
 
 ```html
 <script src="https://unpkg.com/@file-viewer/web-full@latest/dist/flyfish-file-viewer-web-full.iife.js"></script>
@@ -221,9 +236,9 @@ The Custom Element route is available as well:
 ></flyfish-file-viewer>
 ```
 
-### Vite Plugin: Zero-Config Assembly
+### Vite 插件：免配置自动装配
 
-In Vite projects, standard component packages install one `@file-viewer/preset-*`; full packages already include `preset-all`. Once `fileViewerRenderers({ copyAssets:true })` is registered, it recognizes the installed full package or preset. Full assets publish under `<deployment-base>/file-viewer/`; standard packages/presets keep their existing root placement. Application code does not import another preset:
+Vite 项目可以在通用方案基础上安装并注册插件。标准组件包同时安装一个 `@file-viewer/preset-*`；full 包已内置 `preset-all`，无需再装。注册 `fileViewerRenderers({ copyAssets:true })` 后，插件会识别已安装的 full / preset；full 包资源发布到 `<部署基址>/file-viewer/`，标准包/preset 保持原有根目录行为。业务代码无需再次 import preset：
 
 ```bash
 pnpm add @file-viewer/vue3 @file-viewer/preset-office
@@ -238,131 +253,41 @@ export default {
   plugins: [
     fileViewerRenderers({
       copyAssets: true
-      // No preset:'office' needed; the plugin discovers installed @file-viewer/preset-office.
+      // 无需 preset:'office'，插件会自动发现已安装的 @file-viewer/preset-office。
     })
   ]
 }
 ```
 
-For complete capability, switch to a full package and remove the separate preset:
+需要最快拥有全部能力时，也可以直接改用 full 包，不再安装 preset：
 
 ```bash
 pnpm add @file-viewer/vue3-full
 pnpm add -D @file-viewer/vite-plugin
 ```
 
-Use explicit options only when you need customization:
+需要自定义时再显式配置：
 
-| Option | Best fit |
+| 选项 | 适合场景 |
 | --- | --- |
-| `copyAssets:true` | Recognizes full packages / presets; full packages publish under `<deployment-base>/file-viewer/` in dev and production, while standard packages/presets keep root placement; required for full packages |
-| `formats` / `renderers` | Generates exact renderer imports when you do not use a preset, or when a preset needs a few extra formats |
-| `scan:true` | Scans source hints such as `fileViewerFormats`, `data-file-viewer-formats`, and upload `accept` attributes |
-| `preset:'auto'` / `autoPresets:true` | Keeps installed preset auto-discovery active while `scan:true` is enabled |
-| `inject:false` | Disables auto injection so you can import `virtual:file-viewer-renderers` and pass `options.renderers` manually |
-| `chunkStrategy:'renderer'` | Splits chunks by renderer for caching, debugging, and heavy-pipeline size analysis |
+| `copyAssets:true` | 自动识别 full / preset；full 包在开发和生产构建中发布到 `<部署基址>/file-viewer/`，标准包/preset 保持原有根目录行为；full 包必须开启 |
+| `formats` / `renderers` | 不使用 preset、或在 preset 外补充少数格式时，生成精确 renderer import |
+| `scan:true` | 让插件扫描 `fileViewerFormats`、`data-file-viewer-formats`、上传 `accept` 等源码 hint |
+| `preset:'auto'` / `autoPresets:true` | 开启 `scan:true` 时仍保持“根据已安装 preset 自动激活能力” |
+| `inject:false` | 关闭自动注入，改为手动导入 `virtual:file-viewer-renderers` 并传给 `options.renderers` |
+| `chunkStrategy:'renderer'` | 按 renderer 拆分 chunk，方便缓存、排查和分析重型格式体积 |
 
-The recommended default is `fileViewerRenderers({ copyAssets:true })`. Configure the advanced options only for strict bundle cuts, source-hint scanning, or complete registry control.
+默认推荐路径是 `fileViewerRenderers({ copyAssets:true })`。只有需要极致裁剪、源码扫描或严格 registry 管理时，才需要显式配置上面的选项。
 
-## Vanilla JavaScript / Web Component
+## 运行环境
 
-```bash
-npm install @file-viewer/web @file-viewer/preset-office
-```
+- Node.js `>= 18`
+- 纯 JS、React、Vue2 / Vue3 项目都可以使用 npm、pnpm、yarn 或业务项目已有包管理器
+- 浏览器需要支持现代前端能力，建议优先在最新版 Chrome 或 Edge 中联调
 
-```html
-<flyfish-file-viewer
-  id="viewer"
-  src="/files/demo.pdf"
-  filename="demo.pdf"
-  locale="en-US"
-  theme="light"
-  toolbar-position="bottom-right"
-  style="display:block;height:720px"
-></flyfish-file-viewer>
-```
+## 语言与文案
 
-```ts
-import { defineFileViewerElement } from '@file-viewer/web'
-import officePreset from '@file-viewer/preset-office'
-
-defineFileViewerElement()
-
-const viewer = document.getElementById('viewer')
-viewer.options = {
-  preset: officePreset,
-  rendererMode: 'replace',
-  theme: 'light',
-  toolbar: { position: 'bottom-right' }
-}
-```
-
-## Vue 3
-
-```bash
-npm install @file-viewer/vue3 @file-viewer/preset-office
-```
-
-```ts
-import { createApp } from 'vue'
-import App from './App.vue'
-import FileViewer from '@file-viewer/vue3'
-
-createApp(App).use(FileViewer).mount('#app')
-```
-
-```vue
-<script setup lang="ts">
-import officePreset from '@file-viewer/preset-office'
-
-const viewerOptions = {
-  preset: officePreset,
-  rendererMode: 'replace',
-  theme: 'light',
-  toolbar: { position: 'bottom-right' }
-}
-</script>
-
-<template>
-  <div style="height: 100vh">
-    <file-viewer url="/files/report.docx" :options="viewerOptions" />
-  </div>
-</template>
-```
-
-## React
-
-```bash
-npm install @file-viewer/react @file-viewer/preset-office
-```
-
-```tsx
-import FileViewer from '@file-viewer/react'
-import officePreset from '@file-viewer/preset-office'
-
-export function Preview() {
-  return (
-    <div style={{ height: '100vh' }}>
-      <FileViewer
-        url="/files/report.pdf"
-        options={{
-          preset: officePreset,
-          rendererMode: 'replace',
-          theme: 'light',
-          toolbar: { position: 'bottom-right' },
-          archive: { cache: true }
-        }}
-      />
-    </div>
-  )
-}
-```
-
-React 16.8/17 projects can use `@file-viewer/react-legacy`.
-
-## Locale And Copy
-
-The viewer defaults to `locale: 'auto'`, which follows the browser language and resolves to Chinese or English. Use the same `options` object across Vanilla JS / Pure Web, Vue, React, jQuery, and Svelte when you need a fixed locale or custom copy:
+组件默认 `locale: 'auto'`，会根据浏览器语言在中文和英文之间自动选择。需要固定语言或覆盖文案时，直接通过同一套 `options` 传入:
 
 ```ts
 const options = {
@@ -373,7 +298,7 @@ const options = {
 }
 ```
 
-You can also group locale and copy under `i18n`:
+也可以使用分组写法:
 
 ```ts
 const options = {
@@ -386,9 +311,9 @@ const options = {
 }
 ```
 
-Web Component users can set `locale="en-US"` directly on `<flyfish-file-viewer>`.
+`locale`、`messages` 和 `i18n` 在 Vanilla JS / Pure Web、Vue、React、jQuery、Svelte 标准组件包中保持一致。
 
-You can read the complete `FileViewerMessageKey` mapping from core. The exported object is the same copy source used at runtime, so it is the safest way to generate translation sheets, coverage checks, or custom-copy tests for the installed version:
+完整 `FileViewerMessageKey` 对照可以直接从 core 的内置消息表读取。这个对象和运行时使用同一份文案源，适合生成业务覆盖清单、翻译表或测试断言:
 
 ```ts
 import {
@@ -407,39 +332,129 @@ const rows: Array<{
 }))
 ```
 
-`messages` only needs the keys you want to override. Missing keys continue to use the built-in copy for the active `locale`. Loading states, error states, toolbar controls, PDF / Office / OFD / archive surfaces, and standard renderer notices all follow the same `options.locale` / `options.i18n` path.
+`messages` 只需要覆盖你关心的 key；未覆盖的文案会继续使用当前 `locale` 的内置翻译。加载态、错误态、内置工具栏、PDF / Office / OFD / 压缩包等标准 renderer 的用户可见文案都走同一个 `options.locale` / `options.i18n` 链路。
 
-## Authenticated Files
-
-If your app must authenticate before downloading a file, fetch the file in the host app and pass a named `File` to the viewer:
-
-```ts
-const blob = await fetch('/api/files/contract', {
-  credentials: 'include'
-}).then(response => response.blob())
-
-const file = new File([blob], 'contract.pdf', { type: blob.type })
-```
-
-Passing a filename with an extension is important because the viewer uses it to pick the renderer.
-
-## Full-Package Worker And WASM Assets
-
-The renderer matrix alone is not the complete full-package contract. Non-Vite full packages run their included same-version CLI and serve the output from `file-viewer/` under the deployment base:
+## 纯 JS 最短路径
 
 ```bash
-npx --no-install file-viewer-copy-assets ./public/file-viewer
+npm install @file-viewer/web @file-viewer/preset-office
 ```
 
-`web-full` may instead deploy its complete `dist/`, which already contains the assets.
+```html
+<flyfish-file-viewer
+  src="/files/demo.pdf"
+  locale="zh-CN"
+  theme="light"
+  toolbar-position="bottom-right"
+  style="display:block;height:100vh"
+></flyfish-file-viewer>
 
-The command verifies PDF, archive, DOCX, spreadsheet, Draw.io, CAD, Typst, SQLite, Worker, WASM, font, and vendor assets and writes `flyfish-viewer-assets.json`. Use `setDefaultFullAssetBaseUrl()` only when the public URL differs. Direct CDN `web-full`, or an intact mirror of its complete `dist/`, is the no-copy exception.
+<script type="module">
+  import { defineFileViewerElement } from '@file-viewer/web'
+  import officePreset from '@file-viewer/preset-office'
 
-## Zero-Dependency Integration: Official Demo iframe
+  defineFileViewerElement()
 
-If a customer system only needs preview capability and should not install npm packages or change its build pipeline, use the official demo build output directly. Download `file-viewer-v2-*-official-demo-iframe.tar.gz` from GitHub Releases, extract it to one static directory such as `/file-viewer/`, and keep `assets/`, `vendor/`, `wasm/`, and `example/` together.
+  const viewer = document.querySelector('flyfish-file-viewer')
+  viewer.options = {
+    preset: officePreset,
+    rendererMode: 'replace'
+  }
+</script>
+```
 
-The simplest URL-based preview:
+传统后台页面或无构建工具项目请使用 IIFE 全局包接入；详细示例见 [纯 JS 集成](Vanilla-JS)。
+
+## Vue3 最短路径
+
+```bash
+pnpm add @file-viewer/vue3 @file-viewer/preset-office
+```
+
+```ts
+import { createApp } from 'vue'
+import App from './App.vue'
+import FileViewer from '@file-viewer/vue3'
+
+createApp(App).use(FileViewer).mount('#app')
+```
+
+```vue
+<script setup lang="ts">
+import officePreset from '@file-viewer/preset-office'
+
+const options = {
+  preset: officePreset,
+  rendererMode: 'replace',
+  theme: 'light',
+  toolbar: { position: 'bottom-right' },
+  watermark: { text: '内部预览', opacity: 0.14 }
+}
+</script>
+
+<template>
+  <div style="height: 100vh">
+    <file-viewer url="/files/demo.docx" :options="options" />
+  </div>
+</template>
+```
+
+## Vue2 最短路径
+
+Vue2.7 项目优先使用 `@file-viewer/vue2.7`，能力与 Vue3 包保持一致，入口会自动带上样式:
+
+```bash
+pnpm add @file-viewer/vue2.7 @file-viewer/preset-office
+```
+
+```ts
+import Vue from 'vue'
+import App from './App.vue'
+import FileViewer from '@file-viewer/vue2.7'
+
+Vue.use(FileViewer)
+
+new Vue({
+  render: h => h(App)
+}).$mount('#app')
+```
+
+Vue2.6 老项目使用 `@file-viewer/vue2.6`。完整步骤见 [Vue2 集成](Vue2)。
+
+## React 最短路径
+
+```bash
+npm install @file-viewer/react @file-viewer/preset-office
+```
+
+```tsx
+import FileViewer from '@file-viewer/react'
+import officePreset from '@file-viewer/preset-office'
+
+export function Preview() {
+  return (
+    <div style={{ height: '100vh' }}>
+      <FileViewer
+        url="/files/demo.docx"
+        options={{
+          preset: officePreset,
+          rendererMode: 'replace',
+          theme: 'light',
+          toolbar: { position: 'bottom-right' }
+        }}
+      />
+    </div>
+  )
+}
+```
+
+完整步骤见 [React 集成](React)。
+
+## 零依赖集成：官方 Demo iframe
+
+如果客户系统只需要“能预览”，不希望安装 npm 包或改构建链路，可以直接使用官方 Demo 构建产物。下载 GitHub Release 中的 `file-viewer-v2-*-official-demo-iframe.tar.gz`，解压到一个静态目录，例如 `/file-viewer/`，保持 `assets/`、`vendor/`、`wasm/` 和 `example/` 不要拆开。
+
+最简单的 URL 文件预览:
 
 ```html
 <iframe
@@ -449,7 +464,7 @@ The simplest URL-based preview:
 ></iframe>
 ```
 
-If the parent page must fetch an authenticated file first, pass the resulting `Blob` to the demo:
+如果文件只能由父页面鉴权接口取回，父页面拿到 `Blob` 后再传给 Demo:
 
 ```html
 <input id="file" type="file">
@@ -475,17 +490,16 @@ If the parent page must fetch an authenticated file first, pass the resulting `B
 </script>
 ```
 
-`from` must equal the parent page origin. The demo accepts only a `Blob` from that origin. Prefer `/iframe.html` for the chrome-free entry, or `/iframe` on static hosts that support clean URLs. The original `/index.html` demo entry keeps the same `url`, `from`, `name`, and `postMessage(Blob)` protocol for existing customer integrations.
+`from` 必须等于父页面 origin，Demo 只接受该来源发来的 `Blob`。推荐使用 `/iframe.html` 作为无外壳入口，支持 clean URL 的静态平台也可以写成 `/iframe`；原主 Demo `/index.html` 也保留同一套 `url`、`from`、`name` 和 `postMessage(Blob)` 协议，用于兼容已有客户集成。
 
-## Try The Demo Locally
+## 下一步建议
 
-```bash
-pnpm install
-pnpm dev
-```
+- 想了解 Demo 中每个示例文件的作用: 看 [Demo 说明](Demo)
+- 想查看 Vanilla JS / Pure Web、Vue3、Vue2、React、jQuery、Svelte、Core、PPT 与 PPTX 引擎的完整包矩阵: 看 [生态组件总览](Ecosystem)
+- 想明确 `file`、`url`、水印、工具栏、压缩包缓存和导出的参数行为: 看 [组件用法](Usage)
+- 准备做本地验证和打包: 看 [本地开发与打包](Development)
+- 想下载公开源码、成品或了解优先支持: 看 [发布与开源分发](Distribution)
 
-The main demo opens at the Vite dev server URL. The zero-dependency iframe entry is available at `/iframe.html`, and the comparison demo is available at `/compare.html`.
+### 日语语言
 
-### Japanese locale
-
-Use `locale: 'ja-JP'` to force Japanese. The default `auto` mode checks the complete `navigator.languages` preference list and selects Japanese for `ja`, `ja-JP`, and other Japanese language tags. Unsupported browser locales fall back to English.
+使用 `locale: 'ja-JP'` 可固定为日语。默认的 `auto` 模式会按顺序检查完整的 `navigator.languages` 语言偏好列表，并识别 `ja`、`ja-JP` 等日语标签；浏览器语言均不受支持时回退到英文。

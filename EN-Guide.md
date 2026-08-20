@@ -1,12 +1,13 @@
-<!-- Generated from docs/en/guide/index.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/index.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Docs Home
 
 <div class="doc-kicker">Start From The Right Door</div>
 
 <p class="doc-lead">
-  Flyfish Viewer is an offline-first frontend file preview system for web applications.
+  File Viewer by Flyfish is an offline-first frontend file preview system for web applications.
   It is designed for attachment centers, workflow tools, knowledge bases, support portals, and self-hosted intranet products that need broad file coverage without running a document conversion backend.
+  The canonical catalog registers 221 file extensions across 32 preview pipelines: 221 stable and 0 experimental.
 </p>
 
 ## What To Read First
@@ -17,7 +18,7 @@
 | Pick the right npm package | [Ecosystem packages](EN-Ecosystem) |
 | Embed the official demo without npm packages | [Quickstart: Zero-dependency integration](EN-Quickstart#zero-dependency-integration-official-demo-iframe) |
 | Choose minimal imports or composed presets | [2.1.0 modular import paths](EN-Ecosystem#_2-1-0-modular-import-paths) |
-| Keep host CSS from leaking into the viewer | [Style isolation and customization](/en/guide/style-isolation) |
+| Keep host CSS from leaking into the viewer | [Style isolation and customization](/guide/style-isolation) |
 | Check format coverage | [Supported formats](EN-Supported-Formats) |
 | Understand npm, GitHub, releases, and self-hosted assets | [Distribution](EN-Distribution) |
 
@@ -34,7 +35,7 @@
 
 ## Positioning
 
-Flyfish Viewer is not trying to replace specialist editors. It gives business products a practical, embedded preview layer for common and uncommon attachments: documents, spreadsheets, slides, PDFs, archives, email, diagrams, CAD drawings, 3D assets, code, logs, media, and data files.
+File Viewer by Flyfish is not trying to replace specialist editors. It gives business products a practical, embedded preview layer for common and uncommon attachments: documents, spreadsheets, slides, PDFs, archives, email, diagrams, CAD drawings, 3D assets, code, logs, media, and data files.
 
 The project keeps a pure TypeScript core under `@file-viewer/core`, split renderer packages for heavier formats, native component packages for Web Components, Vue, React, jQuery, and Svelte, and product-shaped presets for common capability sets.
 

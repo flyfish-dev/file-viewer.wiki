@@ -19,4 +19,4 @@ Browser-native file preview infrastructure for internal tools, intranet systems,
 - [GitHub repository](https://github.com/flyfish-dev/file-viewer)
 - [npm packages](https://www.npmjs.com/org/file-viewer)
 
-This Wiki mirrors the main documentation for GitHub readers. The VitePress documentation site remains the canonical polished documentation experience.
+This Wiki mirrors the main documentation for GitHub readers. The Fumadocs and Next.js documentation site remains the canonical polished documentation experience.

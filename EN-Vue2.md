@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/quickstart-vue2.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/quickstart-vue2.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Vue 2 Integration
 
@@ -30,7 +30,7 @@ const viewerOptions = {
 }
 ```
 
-Vue 2 uses Shadow DOM by default so aggressive global CSS, low-code resets, and micro-frontend styles cannot break the viewer. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/en/guide/style-isolation) for tokens and `::part()` customization.
+Vue 2 uses Shadow DOM by default so aggressive global CSS, low-code resets, and micro-frontend styles cannot break the viewer. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/guide/style-isolation) for tokens and `::part()` customization.
 
 Vite projects can add the plugin to avoid manual preset imports. Installing the package alone is not enough because Vite plugins must be registered once; after registration the plugin auto-discovers installed presets:
 

@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/quickstart-vue3.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/quickstart-vue3.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Vue 3 Integration
 
@@ -100,7 +100,7 @@ const viewerOptions = {
 }
 ```
 
-Vue 3 uses Shadow DOM by default so uncontrolled global CSS, low-code resets, and micro-frontend styles cannot break the viewer. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/en/guide/style-isolation) for CSS tokens and `::part()` customization.
+Vue 3 uses Shadow DOM by default so uncontrolled global CSS, low-code resets, and micro-frontend styles cannot break the viewer. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/guide/style-isolation) for CSS tokens and `::part()` customization.
 
 ## Register Globally
 

@@ -1,11 +1,11 @@
-<!-- Generated from docs/en/guide/format-fidelity.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/format-fidelity.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Format Fidelity
 
 <div class="doc-kicker">Clear Capability Boundaries</div>
 
 <p class="doc-lead">
-  Flyfish Viewer documents what is fully rendered, what is structurally inspected, and which formats need specialist engines for perfect fidelity.
+  File Viewer by Flyfish documents what is fully rendered, what is structurally inspected, and which formats need specialist engines for perfect fidelity.
 </p>
 
 ## High-confidence Preview Lines

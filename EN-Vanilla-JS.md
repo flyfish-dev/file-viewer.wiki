@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/quickstart-web.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/quickstart-web.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Vanilla JS / Script Tag
 
@@ -89,7 +89,7 @@ flyfish-file-viewer::part(toolbar) {
 }
 ```
 
-See [Style Isolation And Customization](/en/guide/style-isolation) for modes, tokens, parts, and hostile CSS verification.
+See [Style Isolation And Customization](/guide/style-isolation) for modes, tokens, parts, and hostile CSS verification.
 
 For Vite projects, add `@file-viewer/vite-plugin`. Installing the package alone does not make Vite run it; register the plugin once in `vite.config.ts`. It auto-discovers installed `@file-viewer/preset-*` packages and injects renderers, so both the Custom Element and `mountViewer` receive the matching format capabilities without manually importing the preset:
 

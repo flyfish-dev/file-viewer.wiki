@@ -1,32 +1,32 @@
-<!-- Generated from docs/guide/quickstart-svelte.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/zh/guide/quickstart-svelte.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
-# Svelte Integration
+# Svelte 集成
 
-<div class="doc-kicker">Native Svelte Component</div>
+<div class="doc-kicker">For Svelte Projects</div>
 
 <p class="doc-lead">
-  The Svelte package provides both a native component and an action. Use the component for declarative pages and the action for existing DOM containers.
+  Svelte 包提供原生组件和 action 两种入口。组件适合页面声明式使用，action 适合已有 DOM 容器或轻量工具页。
 </p>
 
-## Install
+## 安装
 
-Use the standard package when you want a light entry plus an explicit preset:
+最轻入口按需选择 preset：
 
 ```bash
 npm install @file-viewer/svelte @file-viewer/preset-office
 ```
 
-Use the full package when you want the complete matrix by default:
+一步到位完整能力使用 full 包：
 
 ```bash
 npm install @file-viewer/svelte-full
 ```
 
-`@file-viewer/svelte-full` enables `@file-viewer/preset-all` automatically while keeping the same component, action, event, and controller APIs.
+`@file-viewer/svelte-full` 默认启用 `@file-viewer/preset-all`，组件、action、事件和 controller API 与标准包一致。
 
-The package-root default export is the Svelte component. Import actions and lower-level controller helpers only from the explicit `/action` and `/controller` subpaths.
+包根入口的默认导出固定为 Svelte 组件；action 和底层 controller helper 分别从明确的 `/action`、`/controller` 子路径导入。
 
-## Component Usage
+## 组件用法
 
 ```svelte
 <script lang="ts">
@@ -56,9 +56,9 @@ The package-root default export is the Svelte component. Import actions and lowe
 </section>
 ```
 
-Svelte uses Shadow DOM by default so uncontrolled host CSS cannot break the toolbar or renderer content. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/guide/style-isolation) for tokens and `::part()` customization.
+Svelte 默认使用 Shadow DOM，宿主全局 CSS 不会破坏工具栏或 renderer 内容。只有依赖深层 class 覆盖的旧项目才使用 `styleIsolation:'none'`；tokens 和 `::part()` 主题定制见 [样式隔离与主题定制](/zh/guide/style-isolation)。
 
-The full package only changes the import:
+full 包写法只替换包名，不需要手动 import preset：
 
 ```svelte
 <script lang="ts">
@@ -75,9 +75,9 @@ The full package only changes the import:
 </section>
 ```
 
-## Action Usage
+## Action 用法
 
-For pages that do not want a component instance, mount the action on any existing container:
+如果你不想使用组件，可以直接把 action 挂到已有容器：
 
 ```svelte
 <script lang="ts">
@@ -97,15 +97,15 @@ For pages that do not want a component instance, mount the action on any existin
 <div use:fileViewer={viewerOptions} style="height: 720px"></div>
 ```
 
-The full-package action uses the matching explicit entry:
+Full 包的 action 使用对应的明确入口：
 
 ```ts
 import { fileViewer } from '@file-viewer/svelte-full/action'
 ```
 
-## Vite Auto Assembly
+## Vite 自动装配
 
-SvelteKit / Vite projects can register the plugin so installed presets activate automatically and Worker / WASM / font / vendor assets are copied:
+SvelteKit / Vite 项目可以注册插件，让已安装 preset 自动激活，并复制 Worker / WASM / 字体 / vendor 资源：
 
 ```bash
 npm install -D @file-viewer/vite-plugin
@@ -123,10 +123,10 @@ export default {
 }
 ```
 
-When `@file-viewer/svelte-full` is installed, this configuration recognizes it and publishes the complete matching asset payload in dev and build. The Full package already includes `preset-all`; do not install or pass another preset. Non-Vite Full builds run the included same-version CLI:
+安装 `@file-viewer/svelte-full` 时，同一配置会识别 Full 包并在 dev/build 自动发布完整同版本资产；Full 已内置 `preset-all`，不要再安装或传入 preset。非 Vite Full 项目运行随包安装的同版本 CLI：
 
 ```bash
 npx --no-install file-viewer-copy-assets ./public/file-viewer
 ```
 
-Non-Vite standard-package projects keep using `options.preset` / `options.renderers` explicitly.
+非 Vite 标准包项目继续使用 `options.preset` / `options.renderers` 显式注入能力即可。

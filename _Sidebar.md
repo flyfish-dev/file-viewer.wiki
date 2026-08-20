@@ -61,3 +61,5 @@
 - [Docker Deployment](EN-Docker)
 - [Distribution](EN-Distribution)
 - [FAQ](EN-FAQ)
+- [Changelog](EN-Changelog)
+- [Support File Viewer](EN-Sponsor)

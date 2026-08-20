@@ -1,4 +1,4 @@
-<!-- Generated from docs/en/guide/quickstart-svelte.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
+<!-- Generated from docs/guide/quickstart-svelte.md. Edit the source docs, then run pnpm docs:wiki:sync. -->
 
 # Svelte Integration
 
@@ -56,7 +56,7 @@ The package-root default export is the Svelte component. Import actions and lowe
 </section>
 ```
 
-Svelte uses Shadow DOM by default so uncontrolled host CSS cannot break the toolbar or renderer content. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/en/guide/style-isolation) for tokens and `::part()` customization.
+Svelte uses Shadow DOM by default so uncontrolled host CSS cannot break the toolbar or renderer content. Use `styleIsolation:'none'` only for legacy deep class overrides. See [Style Isolation And Customization](/guide/style-isolation) for tokens and `::part()` customization.
 
 The full package only changes the import:
 
