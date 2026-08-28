@@ -20,7 +20,7 @@ pnpm install
 | `pnpm build-only` | Build the main demo |
 | `pnpm docs:build` | Build documentation |
 | `pnpm site:build` | Build the official site |
-| `pnpm verify:format-support` | Verify 208 extensions and 25 renderer pipelines stay documented |
+| `pnpm verify:format-support` | Verify 244 registered extensions (221 stable, 23 experimental) and 34 renderer pipelines stay documented |
 | `pnpm verify:renderer-assets` | Verify runtime assets are included in renderer packages and web builds |
 | `pnpm verify:browser-smoke` | Run demo and component browser smoke tests |
 
