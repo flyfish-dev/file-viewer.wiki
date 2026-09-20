@@ -36,7 +36,7 @@
 | 场景 | 标准包 | 历史兼容包 |
 | --- | --- | --- |
 | Core 底座 | `@file-viewer/core` | 无 |
-| 二进制 PPT 运行时 | `@file-viewer/ppt@0.3.3` | 独立版本 npm 依赖；公开资产纳入 Demo/Full/CDN 交付 |
+| 二进制 PPT 运行时 | `@file-viewer/ppt@0.3.4` | 独立版本 npm 依赖；公开资产纳入 Demo/Full/CDN 交付 |
 | PPTX 原生引擎 | `@file-viewer/pptx` | 无 |
 | Word renderer | `@file-viewer/renderer-word` | 无 |
 | 演示文稿 renderer | `@file-viewer/renderer-presentation` | 无 |
@@ -58,7 +58,7 @@
 | jQuery | `@file-viewer/jquery` | 无 |
 | Svelte | `@file-viewer/svelte` | 无 |
 
-所有生态还提供对应的 `*-full` 包：`web-full`、`vue3-full`、`vue2.7-full`、`vue2.6-full`、`react-full`、`react-legacy-full`、`jquery-full`、`svelte-full`。full 包已内置 `preset-all` 和版本对齐的 renderer/Worker/WASM/字体/vendor 资产，不要重复安装 preset；Vite 或随包 CLI 会把包内资产发布到 `<部署基址>/file-viewer/`，其中包括 `vendor/ppt/` 下完整的二进制 PPT 0.3.3 公开运行时。
+所有生态还提供对应的 `*-full` 包：`web-full`、`vue3-full`、`vue2.7-full`、`vue2.6-full`、`react-full`、`react-legacy-full`、`jquery-full`、`svelte-full`。full 包已内置 `preset-all` 和版本对齐的 renderer/Worker/WASM/字体/vendor 资产，不要重复安装 preset；Vite 或随包 CLI 会把包内资产发布到 `<部署基址>/file-viewer/`，其中包括 `vendor/ppt/` 下完整的二进制 PPT 0.3.4 公开运行时。
 
 常用安装命令:
 
@@ -172,9 +172,9 @@ npm install ./artifacts/flyfish-group-file-viewer-web-*.tgz
 npm install ./artifacts/flyfish-group-file-viewer-react-*.tgz
 ```
 
-Core、独立 renderer、preset、PPTX 原生引擎、Vanilla JS / Pure Web、Vue3、Vue2.7、Vue2.6、React、React Legacy、jQuery、Svelte 和历史兼容 tarball 都会随开源总仓库一起生成。`@file-viewer/ppt@0.3.3` 是独立版本的 npm 运行时依赖，不计入 54 个 File Viewer npm 发布目标；普通 ESM/Vite 由包管理器直接解析，Demo、Full、copy-assets 与 CDN/IIFE 则在 `vendor/ppt/` 交付同一套经过清单与 SHA-256 校验的公开运行时。默认无需配置 URL；`pptModuleUrl`、`pptWorkerUrl`、`pptWasmUrl` 与 `pptFontUrl` 仅用于自定义资源路径。`file-viewer3` 非 scoped 兼容包仍会同步发布到 npm，但它和 `@flyfish-group/file-viewer3` 包体重复，开源总仓库下载区只保留 `flyfish-group-file-viewer3-*.tgz` 这一份 Vue3 兼容 tarball。React tarball 依赖 web viewer 包，离线安装时请按 npm 依赖关系一起放入本地源或依次安装。
+Core、独立 renderer、preset、PPTX 原生引擎、Vanilla JS / Pure Web、Vue3、Vue2.7、Vue2.6、React、React Legacy、jQuery、Svelte 和历史兼容 tarball 都会随开源总仓库一起生成。`@file-viewer/ppt@0.3.4` 是独立版本的 npm 运行时依赖，不计入 54 个 File Viewer npm 发布目标；普通 ESM/Vite 由包管理器直接解析，Demo、Full、copy-assets 与 CDN/IIFE 则在 `vendor/ppt/` 交付同一套经过清单与 SHA-256 校验的公开运行时。默认无需配置 URL；`pptModuleUrl`、`pptWorkerUrl`、`pptWasmUrl` 与 `pptFontUrl` 仅用于自定义资源路径。`file-viewer3` 非 scoped 兼容包仍会同步发布到 npm，但它和 `@flyfish-group/file-viewer3` 包体重复，开源总仓库下载区只保留 `flyfish-group-file-viewer3-*.tgz` 这一份 Vue3 兼容 tarball。React tarball 依赖 web viewer 包，离线安装时请按 npm 依赖关系一起放入本地源或依次安装。
 
-完整 full 部署会从包内自托管 viewer assets。每个 full 包安装的同版本 `npx --no-install file-viewer-copy-assets ./public/file-viewer` 会发布 PDF.js worker/CMap/WASM/standard fonts、二进制 PPT 0.3.3、PPTX Worker、CAD WASM、Typst WASM/默认字体、SQLite WASM、压缩包 worker 和其它资产，并生成 `flyfish-viewer-assets.json` 供验收。`web-full` 可直接部署完整 `dist/`，无需为二进制 `.ppt` 额外配置运行时 URL。
+完整 full 部署会从包内自托管 viewer assets。每个 full 包安装的同版本 `npx --no-install file-viewer-copy-assets ./public/file-viewer` 会发布 PDF.js worker/CMap/WASM/standard fonts、二进制 PPT 0.3.4、PPTX Worker、CAD WASM、Typst WASM/默认字体、SQLite WASM、压缩包 worker 和其它资产，并生成 `flyfish-viewer-assets.json` 供验收。`web-full` 可直接部署完整 `dist/`，无需为二进制 `.ppt` 额外配置运行时 URL。
 
 所有 full 包的默认静态目录都是部署基址下的 `file-viewer/`（根部署即 `/file-viewer/`），会自动指向该目录下的 PDF.js、DOCX、二进制 PPT、PPTX、Excel、CAD、Typst、Draw.io、SQLite 和 Archive 资源。资源放在其它位置时，启动前调用 `setDefaultFullAssetBaseUrl('/your-prefix/')`；显式 `options.*Url` 仍保持最高优先级。直接使用 CDN `web-full`，或完整部署它的整个 `dist/` 目录时，包括 `vendor/ppt/` 在内的包内资源都会按脚本 URL 自动解析。
 
@@ -272,7 +272,7 @@ pnpm release:ecosystem:publish:dry-run
 pnpm release:ecosystem:publish
 ```
 
-`release:ecosystem:pack` 会先构建 core、独立 renderer、preset、PPTX 原生引擎、标准组件包和历史兼容包，再统一打包本仓库当前 84 个 npm 目标。`@file-viewer/ppt` 作为独立版本依赖解析；其公开运行时由 Full/copy-assets/CDN 产物交付。发布前请确认 tarball 中包含必要的 viewer assets、`dist/*`、README / README.en.md，且没有 `.DS_Store`。
+`release:ecosystem:pack` 会先构建 core、独立 renderer、preset、PPTX 原生引擎、标准组件包和历史兼容包，再统一打包本仓库当前 88 个 npm 目标。`@file-viewer/ppt` 作为独立版本依赖解析；其公开运行时由 Full/copy-assets/CDN 产物交付。发布前请确认 tarball 中包含必要的 viewer assets、`dist/*`、README / README.en.md，且没有 `.DS_Store`。
 
 开源总仓库使用私有 Gitea `main` 完整聚合仓生成，发布前执行:
 

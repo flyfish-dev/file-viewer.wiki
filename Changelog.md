@@ -4,6 +4,77 @@
 
 这份日志记录的是当前仓库主线中，对外最值得说明的能力演进。
 
+## `v3.0.3` Word 修订、浏览器集成与移动端 PDF 修复 - 2026-09-09
+
+- MapLibre 6.4.1 修复地图署名 HTML 连续危险属性的清洗绕过；离线 Worker 内置，地图销毁重建后仍能加载。同步更新 js-yaml、sharp 和 Vitest 安全版本，以实际所需 polyfill 替代未使用的 Browserify 工具链。
+- 标准预览固定使用 JSZip 3.10.2，修复跨 JavaScript 上下文的二进制类型识别，并保持构建与冷安装版本一致。
+- core 与各渲染器统一固定 DOMPurify 3.4.15，纳入 XML 消毒安全加固并避免冷安装重复引入多个版本，体积预算不变。
+- Demo 顶部按钮悬停不再改变文档顶部留白或 CAD 导出尺寸。
+- 二进制 DOC 保留插入/删除修订、段落和软换行标记；Word 可直接切换全部修订、最终稿和原稿，无需重选文件。修正 DOC 行距单位和字体槽位，按提供的销售合同验证正文和表格，不凭空添加修订线。
+- 表格列宽拖拽后随缩放变化并按 sheet 恢复；不可见区域搜索覆盖真实 XLS、远列和合并单元格。CFB 只跳过未使用的损坏 MiniFAT 链，必需工作簿数据仍严格校验。
+- 修复 iPhone Safari PDF 翻页及搜索键盘收起后的导航恢复；取消 PDF 初始化不再产生未处理的 Worker 终止异常。
+- 修正 Vue CLI/Webpack、Angular 和嵌套 Vite 的浏览器入口及 PPTX Worker 资产定位，保留显式路径优先级。新增 RequireJS AMD 入口，不修改宿主 `define`，懒加载资源仍由本地提供。
+- HTML 提供静态预览和原始源码切换，不执行脚本或外部请求。OFD 正确处理声明的资源路径和命名空间，必需页面错误不再挂起。CAD 修复 DXF LINE、DWF/DWFx 对比度，PNG/JPEG 当前视图下载遵守权限、钩子和水印。
+- PDF 补丁携带可验证的来源哈希；CHM、Adobe 和 Illustrator 安全修复同步至分发 Worker。独立组件源码构建补齐输入，发布按依赖层批量推进，并按完整性校验安全续跑。
+
+87 个主线包对齐 `3.0.3`，`msdoc-viewer` 升至 `0.2.6`。上游引擎为 DOCX `0.3.31`、styled-exceljs `0.21.6`、CAD `0.8.2` 和 DWF `0.6.7`。Vue 2.6/2.7 和既有 Full 能力不变，pako 3 继续暂缓。本 patch 同时包含 HTML 视图、AMD 入口和 CAD 图片下载等新增能力。
+
+#227 私有 XLS、#236 删除修订截图对应的文件及历史 #57 OFD 仍缺少原件；构造样本和已提供合同不能替代对应原件的验收。
+
+## `v3.0.2` 修正版：表格搜索、DOCX 形状与 CAD 单色输出 — 2026-09-06
+
+本版取代 3.0.1。由于 npm 已有下游依赖，已发布的 3.0.1 不能被完整撤回；3.0.2 发布后会将仍可变更的 3.0.1 包标记为 deprecated。
+
+### 问题修复与回归
+
+- 修复 #247：表格搜索不再受当前虚拟渲染窗口限制，会搜索已解析工作簿中的真实单元格，加载目标窗口并跳转到匹配位置；真实 `apps/viewer-demo/public/example/excel.xls` 已通过浏览器回归。
+- 通过升级 `@file-viewer/docx` 到 `0.3.29` 修复 #250 的页面相对定位浮动 shape 问题；报告者的 `test.docx` 已在本地浏览器验证。
+- 完成 #213/#245：CAD 单色策略从 DWF、CAD renderer 延续到 HTML/Print 输出，不修改原始数据；真实 DWF 回归通过。
+- 重新执行 #242 的 Vite/PDF 中文字体资产边界、#232 的 `postal-mime@3.0.0` EML 正确性以及 Vue 2.6 CLI 3 Office 样例，Vue 2 仍在发布门禁内。
+
+### 可采纳依赖
+
+- 采用安全的 Dependabot 子集：`pako@2.2.0`、`proj4@2.22.0`、`vite-plugin-dts@5.1.0`、`cnfast@0.2.0` 和 `prettier@3.9.6`。
+- pako 3 继续暂缓，因为 DICOM `Inflate` 的错误/消息语义由 `packages/renderers/dicom/src/inspect.ts` 使用；Next 16.3.4 因引入 `sharp-libvips` 未通过 LGPL 许可证门禁。
+
+### 发布组成
+
+同一提交冻结 88 个 npm 目标：87 个主线包为 `3.0.2`，历史 `msdoc-viewer` 别名保持 `0.2.5`；外部引擎为 `@file-viewer/docx@0.3.29` 和 `styled-exceljs@0.21.4`。
+
+## `v3.0.1` 宿主框架 peer 依赖、PDF 中文兜底字体与 EML 头部修正 — 2026-09-03
+
+### 可读文本预览
+
+- 新增可选的可读文本预览（#235）：普通与有界虚拟文本按逻辑行换行；结构化文本按格式懒加载 Prettier parser，以徽标和切换按钮区分格式化显示副本与原始源码。格式化阈值独立于大文本渲染，下载始终保留原始字节。
+
+### CLI 可靠性与交互
+
+- 新建项目的交互式格式选择改为预先列出 renderer/格式族并显示勾选状态；当前 profile 已包含的能力保持启用，额外能力支持编号、范围、全选和清空，不再要求手写扩展名。
+- Vite 8 脚手架声明并在 `dev`/`build` 前校验 Node `^20.19.0 || >=22.12.0`，旧运行时会获得明确迁移提示；Web Component 事件从元素所属 document realm 创建，并为缺失全局 `CustomEvent` 的 DOM 环境保留兼容回退。
+
+### 新增格式渲染器
+
+- 新增 `@file-viewer/renderer-chm`：CHM 帮助文档在浏览器内离线解析，Rust/WASM 解包配合沙箱阅读器还原目录、正文与图片，不上传任何文件内容。
+- 新增 `@file-viewer/renderer-design`：Adobe 设计文件离线预览，覆盖 PSD/PSB 图层、Illustrator 原生 PGF 与 PDF 兼容表面、IDML/ICML/INX、INDD/XD、现代 XFL 动画与色板、画笔等资源文件；作为显式按需包交付，Worker、WASM 与字体全部可自托管。
+
+### PDF
+
+- 修复 #242 报告的 3.0 打包失败（Vite 8 + pnpm 11 + Node 22）：`@file-viewer/vite-plugin` 从 2.4 起就把 PDF 资产列为必需，2.4 之所以能通过，是因为 `@fontsource-variable/noto-sans-sc` 当时是 `@file-viewer/renderer-pdf` 的运行时依赖；3.0.0 把该字体降级为 devDependency，安装后的应用解析不到任何字体来源，必需资产缺失直接中断 `vite build`，因此回退 2.4 看起来像修复。3.0.1 把字体来源上移到启用 PDF renderer 的 preset：`preset-office`、`preset-all` 直接声明字体包，`preset-standard` 由 `@file-viewer/assets-standard` 提供；`@file-viewer/renderer-pdf@3.0.1` 的发布包内不再携带任何字体副本（tarball 已核对），而在确实没有字体来源时该资产改为可选，构建输出警告而不是失败，PDF 继续依赖文档内嵌字体。该资产归属与可选性由 #242 门禁与 profile 门禁持续校验。
+
+### 邮件
+
+- EML 解析基线升级到 postal-mime `3.0.0`（#232）：未声明字符集的部件按邮件头编码正确回退，折叠的 RFC 5322 头部完整展开，重复头部按首个生效，`to`/`cc`/`bcc` 保持原始顺序。
+
+### 生态组件安装
+
+- `@file-viewer/vue3` 不再把宿主框架 `vue` 作为运行时依赖安装，改为 `peerDependencies: ">=3.3 <4"`，与 Vue 2.6/2.7、React、Svelte、jQuery 组件保持一致；构建期图标库同步移入 devDependencies，直接运行时依赖只剩 `@file-viewer/core`。这修复了应用锁定的 Vue 版本与组件自带版本不一致时安装出两份 Vue 实例、组件挂载抛 `Cannot read properties of null (reading 'refs')` 并留下空白页面的问题。
+- 新增宿主运行时契约门禁：生态组件的可安装依赖只允许 File Viewer 自身包，宿主框架必须且只能声明为 peer，且三条 Vue 版本线互不重叠；冷安装校验在安装完成后立即比对宿主框架的解析路径，出现重复副本时直接失败并给出可读原因。
+- `msdoc-viewer` 历史兼容别名升到 `0.2.5` 以跟随 3.0.1 的 `@file-viewer/doc`：该别名按解析到的 Word renderer 版本发布，同一冻结版本无法二次发布。本次发布冻结 88 个 npm 目标：87 个主线包为 `3.0.1`，`msdoc-viewer` 别名为 `0.2.5`。
+
+### 依赖安全
+
+- XMind 解析路径不再解析 `@xmldom/xmldom` 0.9.10：该版本带有 6 项安全公告，且均可由预览不可信文件时的 `DOMParser.parseFromString` 触发；依赖覆盖将整张依赖图锁定到 0.9.12，开源边界校验会持续确认该覆盖确实生效（#246）。
+
 ## `v3.0.0` 模块化 CLI、专业格式按需安装与安全门禁 — 2026-08-27
 
 - 新增 `@file-viewer/cli`、`file-viewer-cli` 和 `create-file-viewer`，既可创建新项目，也可在已有 `package.json` 工程中检测框架与构建工具后安装；支持选择框架版本、格式、preset、资源、npm/pnpm/Yarn/Bun、不含凭据的私有 registry 与完整性校验的离线 tgz。

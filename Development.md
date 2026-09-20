@@ -31,7 +31,7 @@ pnpm install
 | `pnpm verify:browser-smoke` | 构建主 Demo 和 组件 Demo，并统一跑主 Demo、文档比对、React/Web/Vue3/jQuery/Svelte 和 script tag IIFE 浏览器 smoke |
 | `pnpm verify:branch-roles` | 校验 `origin` 私有 Gitea 聚合仓、main/v2/v3 分支职责、core 公开策略、标准组件包公开仓库和公开仓库策略 |
 | `pnpm verify:core-api` | 校验 `@file-viewer/core` 根入口、`@file-viewer/core/headless` 契约入口、`@file-viewer/core/browser` 浏览器渲染入口、实例方法、framework-neutral 类型、ESM/声明产物元数据和纯 TS 源码边界 |
-| `pnpm verify:format-support` | 校验格式目录保持 244 个注册扩展名、221 个稳定、23 个实验、34 条预览链路、无重复扩展名归属，并确认生成表、README / 文档站 / 组件 README 口径一致 |
+| `pnpm verify:format-support` | 校验格式目录保持 274 个注册扩展名、224 个稳定、50 个实验、47 条预览链路、无重复扩展名归属，并确认生成表、README / 文档站 / 组件 README 口径一致 |
 | `pnpm verify:ecosystem-readmes` | 校验根 README / README.zh-CN.md / README.en.md 的公开生态索引、官方文档/Demo、GitHub/Gitee 组件仓库、入口格式、历史兼容包、core 公开仓和格式数量口径 |
 | `pnpm verify:compatibility-api` | 校验历史兼容包的运行门面边界: React 兼容包转发到标准 React 组件包，纯 Web 兼容包转发到标准 web 组件包，scoped Vue3 根包只保留 core 类型门面、登记过的 alias 和受控公共类型出口，`file-viewer3` 保持薄 alias |
 | `pnpm verify:compatibility-readmes` | 校验历史兼容包 README / README.en.md 明确推荐迁移到对应 `@file-viewer/*` 标准包名 |
@@ -126,7 +126,15 @@ pnpm release:ecosystem:pack
 | jQuery | 当前仓库子工程 | `@file-viewer/jquery` | `$(el).fileViewer(options)` |
 | Svelte | 当前仓库子工程 | `@file-viewer/svelte` | Svelte component package |
 
-分支职责以 `ecosystem/branch-roles.json` 和仓库根目录 `BRANCHES.md` 为准: 私有 Gitea 的 `main` 是完整原始聚合仓，保留完整 monorepo、统一发布自动化和内部集成历史，不缩减为 core-only，也不等同于 GitHub 开源总仓库。`@file-viewer/core` 的源码通过 `packages/core`、独立公开仓 `flyfish-dev/file-viewer-core` 和开源总仓库分发。标准组件包、core、PPTX 引擎和历史兼容包在当前仓库内作为子工程统一发布；`@file-viewer/ppt@0.3.3` 保持独立 npm 版本和包内许可证，不计入本仓库 84 个 npm 目标，但其公开运行时会作为 `vendor/ppt/` 资产纳入 Demo、Full、copy-assets 与 CDN/IIFE 统一交付。发版前必须通过 `pnpm verify:branch-roles`、`pnpm release:ecosystem:pack` 或 `pnpm release:ecosystem:publish:dry-run`，确保源码边界正确且组件入口使用最新 core 能力。
+分支职责以 `ecosystem/branch-roles.json` 和仓库根目录 `BRANCHES.md` 为准: 私有 Gitea 的 `main` 是完整原始聚合仓，保留完整 monorepo、统一发布自动化和内部集成历史，不缩减为 core-only，也不等同于 GitHub 开源总仓库。`@file-viewer/core` 的源码通过 `packages/core`、独立公开仓 `flyfish-dev/file-viewer-core` 和开源总仓库分发。标准组件包、core、PPTX 引擎和历史兼容包在当前仓库内作为子工程统一发布；`@file-viewer/ppt@0.3.4` 保持独立 npm 版本和包内许可证，不计入本仓库 88 个 npm 目标，但其公开运行时会作为 `vendor/ppt/` 资产纳入 Demo、Full、copy-assets 与 CDN/IIFE 统一交付。发版前必须通过 `pnpm verify:branch-roles`、`pnpm release:ecosystem:pack` 或 `pnpm release:ecosystem:publish:dry-run`，确保源码边界正确且组件入口使用最新 core 能力。
+
+## 批量发布与续跑
+
+私有维护仓先构建并冻结一次产物。本地打包默认四路并发（`FILE_VIEWER_PACK_CONCURRENCY`），registry 下载和比对默认四路并发（`FILE_VIEWER_REGISTRY_CONCURRENCY`），均接受 1–8。只有源码和依赖输入未变时才能复用已有构建，不能以跳过构建代替冻结版本验收。
+
+GitHub npm workflow 使用受信任发布，直接上传不可变的 Release tarball。首次写入前校验全部包身份与完整性，再按依赖分层，最多同时进行三次上传和六次 registry 查询。每层必须在 registry 可见且完整性匹配，才开始其依赖包。发生错误后停止调度新工作，并等待已开始的操作结束；重跑同一个 Release 时只跳过字节一致的已发布版本。授权失败或 registry 传播延迟不能成为更换版本号重发的理由。
+
+兼容 alias 的精确依赖变更时，也必须升级自己的版本。尤其不能复用旧 `msdoc-viewer`，否则这部分用户仍会加载旧 DOC 解析器；版本冻结检查会拒绝这种计划。发布后仍需完成 registry 校验、冷安装、生产 Demo 验证和标准 postcheck。
 
 ## 主要产物位置
 

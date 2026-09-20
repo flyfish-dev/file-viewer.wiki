@@ -6,7 +6,7 @@
 
 <p class="doc-lead">
   一个好用的 Demo，不只是“给别人看看”，也是团队内部确认能力边界、联调文件样本和复现问题的最快入口。
-  当前能力矩阵包含 244 个已注册扩展名（221 个稳定、23 个实验）和 34 条预览链路；Demo 为每条链路提供可重复验证的代表样例，实验样例不会冒充稳定支持证据。
+  当前能力矩阵包含 274 个已注册扩展名（224 个稳定、50 个实验）和 47 条预览链路；Demo 是完整能力体验入口：公开矩阵的每一条能力都映射到可见代表样例和真实点击回归链路，实验样例不会冒充稳定支持证据。
 </p>
 
 ## 四个验证入口
@@ -134,6 +134,42 @@ pnpm verify:demo-output
 
 ## Word 页面效果
 
+### 问题回归与版本核对
+
+使用 issue 中相同字节的原始附件验证，不用相似样本代替。当前回归覆盖 XLS 不可见区域搜索、DOC / DOCX 文本修订、DOCX 页相对封面边框，以及桌面和窄屏下的实际上传。独立 Vue CLI / React full 测试项目还会通过真实可调整大小的 Element Plus 抽屉验证冷安装包，不添加源码 alias 或业务侧 Node polyfill。
+
+```sh
+# 构建本地 Demo，检查原附件上传、搜索、封面和 HTML 两种视图。
+pnpm verify:closed-issue-regressions
+# 对已构建 Demo 验证 CAD 实际输出像素，以及 XLS 主线程 / Worker 解析。
+pnpm verify:issue-245-cad-output
+pnpm verify:issue-227-cfb
+pnpm verify:issue-204-resize
+pnpm verify:mobile-toolbar
+# 对已构建的候选 tarball 冷安装，再执行实际浏览器回归。
+PACKED_ISSUE_PACKAGE_DIR=/absolute/path/to/candidate-tarballs pnpm verify:issue-consumer
+# 使用已经启动的 Xcode iPhone Simulator，在 Safari 中真实点击。
+CLOSED_ISSUE_DEMO_URL=http://127.0.0.1:4179 pnpm verify:issue-243-ios
+```
+
+HTML 可直接从样例库选择 `page.html`，切换静态页面与原始源码。DOC / DOCX 使用 `docx.reviewMode: 'all' | 'final' | 'original'` 查看全部文本修订、定稿或修订前原稿；它不会接受或拒绝原文件中的修订，相同文字的未修改副本也不能被标为修订。
+
+样例库提供 `word-revisions.doc` 和 `word-cover.docx`，与 issue 中获准再分发的原附件字节一致。在“更多 → 设置 → 格式 → Word”中切换“DOC / DOCX 文本修订”并应用，即可对比三种模式；文本格式设置中也可以选择 HTML 初始视图，不需要修改业务代码。
+
+`word-native-revisions.doc` 和 `word-native-revisions.docx` 由 Microsoft Word for Mac 开启修订后实际编辑、另存，覆盖公司名称替换、未修改的重复文字、混合粗体、制表符、软换行、段落合并／拆分和表格单元格替换。定稿模式中 `Case join: JOINED` 应在同一段，被删除的软换行不再占一行；原稿模式应恢复原来的两段，并撤销插入的分段。回归样例同时保留 Word“全部接受／全部拒绝”后另存的参考文件和 SHA-256。这些是构造样例，不冒充 #236 未提供的私有原件，也不代表已经覆盖所有格式、批注、移动或表格结构修订。
+
+OFD 样例 `ofd-resource-paths.ofd` 同时使用嵌套文档、替代命名空间前缀和大小写不同的 ZIP 路径。应显示 `Invoice resource reference` 和黑色方块图片。专项测试另外覆盖资源 XML 自身目录、`BaseLoc`、`../`、URI 编码、同名资源优先级及缺失非必需资源。缺少图片或字体目录时保留可读正文；缺少必需页面、损坏 XML 或无效 JBIG2 时必须结束加载并报错，不能空白假成功。样例不等于 #57 尚未提供的原件。
+
+CAD 可选择 `drawing.dxf`、`samples/apache/blocks_and_tables.dwf` 或 `samples/autodesk/house.dwfx`，对比深色背景原色、白纸黑线，再从 CAD 工具栏下载 PNG/JPEG、导出 HTML、打印到 PDF。验收实际输出像素，不只看模式按钮文字。输出的是当前视图 / 当前 DWF 页，需要整图时先点击“适配”。图片下载保留文本或图片水印，并遵守下载/导出权限；水印资源不可读时明确失败，不生成无水印图片。
+
+手机或窄弹窗中的原生组件工具栏保留“搜索、缩放、更多”紧凑入口，搜索框和输出操作按需展开。320px、390px 下控件不得重叠，桌面窄弹窗按自身宽度适配；宽容器保留内联搜索框。iPhone 还要实际输入搜索、关闭键盘并再次翻页，确认整个宿主页面没有停在 Safari 状态栏下方。首屏骨架的 `100vh` 最小高度不能残留在挂载后的应用根节点。
+
+“最近打开”默认收起，点击历史按钮才展开，避免遮挡 sheet 标签。表格回归通过真实鼠标拖动列边界，检查切换 sheet、缩放到 110% 后再次拖拽、恢复缩放后的列宽，并验证关闭“可调整列宽”后拖动不再生效。
+
+MiniFAT 回归使用“未使用但指针无效”的合成旧版 XLS，实际上传后分别经过主线程和 Worker，搜索首行及末行。它不是 #227 的私有原附件，不能代替原文件验收；必需数据流损坏时仍须明确报错，不能静默丢弃单元格。原文件仅需在本地私下验证，不应把敏感内容公开提交。
+
+上线后必须将 `CLOSED_ISSUE_DEMO_URL` 改为 `https://demo.file-viewer.app` 重跑，并核对 `build-info.json` 的源码提交和干净构建标识。iPhone 的“上一页 / 下一页”必须使正文真正移动到目标页，按钮始终可点击；只变化页码不算通过。本地测试成功或 npm 上传成功，都不能证明正式 Demo 已更新。
+
 Word 示例被单独拿出来说明，因为它已经不只是“能打开”，而是具备明确的沉浸式阅读面。`.doc` 和 `.docx` 都会保持页面居中和宽度自适应；DOCX 的页面之外背景可在“沉浸透明 / 格式默认”之间切换，文档本身按主题使用协调的浅色纸张或深色文档面。顶部和右侧工具组固定不动，滚动只发生在文档容器内，因此长文档向上滚动时不会被空白顶栏截断。
 
 ## Vanilla JS / React 组件 Demo
@@ -177,6 +213,7 @@ pnpm --filter @flyfish-group/file-viewer-component-demo preview
 | `slides.odp` | The Document Foundation 公开 ODP 文件，验证 OpenDocument 演示文稿页面结构和文本预览 | `odp` |
 | `pdf.pdf` | 项目方提供的 13 页真实技术说明 PDF，验证多页阅读、缩放工具栏、页面/目录导航窗格、完整打印和 HTML 导出 | `pdf` |
 | `ofd.ofd` | 验证 OFD 在线预览 | `ofd` |
+| `ofd-resource-paths.ofd` | 构造的嵌套路径、XML 命名空间和大小写组合回归，验证正文和图片解析 | `ofd` |
 | `report.typ` | 验证 Typst 源文件直接读取、浏览器 WASM 编译、按页 SVG 预览、打印和 HTML 导出 | `typ` |
 | `drawing.dxf` | 使用公开 DXF 样例验证 CAD 图纸预览、平移、缩放、图层和 WebGL/Canvas fallback | `dxf` |
 | `sample.dwg` | 使用 Autodesk 官方 DWG 样例验证 Worker + LibreDWG WASM 几何解析、块、表格和 CAD 视图适配 | `dwg` |
@@ -276,9 +313,9 @@ pnpm --filter @flyfish-group/file-viewer-component-demo preview
 
 ## 完整覆盖与绘图说明
 
-上面的清单已经覆盖当前注册的主要样例扩展名。CAD 链路使用 `@flyfish-dev/cad-viewer` 0.8.0，支持 DWG / DXF / DWF / DWFx / XPS，并增强了 DWG 文字、宽多段线、复杂线型以及外部 SHX 引用识别。0.8.0 底层引擎新增 BOM 提取与 CSV/JSON 导出接口，强化 DWG/DXF 元数据边界，并把 LibreDWG WASM 升级到 0.7.9，修复复杂线型 STYLE 引用为空时合法图纸无法加载的问题；DWG 会按需加载 viewer assets 中 `wasm/cad/` 下的 Worker 和 LibreDWG WASM，DWF/DWFx/XPS 会按需加载 native renderer 与 `dwfv-render.wasm`。
+上面的清单已经覆盖当前注册的主要样例扩展名。CAD 链路使用 `@flyfish-dev/cad-viewer` 0.8.1，支持 DWG / DXF / DWF / DWFx / XPS，并增强了 DWG 文字、宽多段线、复杂线型以及外部 SHX 引用识别。0.8.0 底层引擎新增 BOM 提取与 CSV/JSON 导出接口，强化 DWG/DXF 元数据边界，并把 LibreDWG WASM 升级到 0.7.9，修复复杂线型 STYLE 引用为空时合法图纸无法加载的问题；DWG 会按需加载 viewer assets 中 `wasm/cad/` 下的 Worker 和 LibreDWG WASM，DWF/DWFx/XPS 会按需加载 native renderer 与 `dwfv-render.wasm`。
 
-3D 模型示例覆盖 glTF、OBJ、STL、PLY 四条最常用的浏览器模型入口；FBX、DAE、3DS、3MF、AMF、USD/USDZ、KMZ、PCD、VRML/WRL、XYZ、VTK/VTP 等扩展名也已经注册到 `@file-viewer/renderer-3d`。STEP / STP、IGES / IGS 和 BREP 已通过 `@file-viewer/geometry-engine` 在本地 OCCT Worker/WASM 中三角化并交给 Three.js 渲染；`model.step` 会强制验证真实网格、适配视图和统一缩放，不能退回转换提示。IFC 与 3DM 当前仍只展示签名识别和独立 `web-ifc` / `rhino3dm` 接入说明。XMind 样例用于验证多 sheet 脑图、目录、标签、备注、链接、Panzoom 画布拖拽平移、移动端双指缩放、适配画布、搜索、缩放和导出链路。
+3D 模型示例覆盖 glTF、OBJ、STL、PLY 四条最常用的浏览器模型入口；FBX、DAE、3DS、3MF、AMF、USD/USDZ、KMZ、PCD、VRML/WRL、XYZ、VTK/VTP 等扩展名也已经注册到 `@file-viewer/renderer-3d`。STEP / STP、IGES / IGS 和 BREP 已通过 `@file-viewer/geometry-engine` 在本地 OCCT Worker/WASM 中三角化并交给 Three.js 渲染；`model.step` 会强制验证真实网格、适配视图和统一缩放，不能退回转换提示。官方 Demo 还显式装配实验性的 `@file-viewer/renderer-3d/ifc`，用本地 That Open / Web-IFC Worker、WASM、适配视图、选择和属性面板打开 buildingSMART IFC4、IFC4.3 样例；这不改变默认 preset 或 Full 包。3DM 仍只保留签名识别和专业内核接入说明。二进制检查器样例覆盖全部公开扩展和原始字节、PNG、WASM、ELF、PE、Mach-O、ZIP、Java class 结构，始终只读且不执行文件。XMind 样例用于验证多 sheet 脑图、目录、标签、备注、链接、Panzoom 画布拖拽平移、移动端双指缩放、适配画布、搜索、缩放和导出链路。
 
 Excalidraw 默认使用 `roughjs` 生成只读 SVG，运行环境提供官方 Excalidraw ESM 模块时会优先尝试 `restore` 与 `exportToSvg`；draw.io / diagrams.net 文件默认使用不执行文档 HTML 的内置 SVG 预览。只有显式设置 `options.drawing.preferOfficial = true` 时才在无 same-origin 权限、带严格 CSP 的 iframe 中加载单独分发的官方 `GraphViewer`；其 styles、shapes、stencils、img、mxgraph 和 math 资源来自本地 `vendor/drawio/`，加载异常会回退内置 SVG。内网路径特殊时可通过 `options.drawing.viewerScriptUrl` 指定同源自托管脚本。
 
@@ -301,6 +338,8 @@ Demo 默认保持 `comfortable` 密度，避免首次打开就进入紧凑版；
 | `samples/autodesk/robot-arm.dwfx` | Autodesk `viewer-javascript-tutorial` 的 `Sample files/RobotArm1.dwfx` 官方样例 | MIT |
 | `model.gltf` / `model.obj` / `model.stl` / `model.ply` | 项目内生成的最小 3D fixture | Apache-2.0 |
 | `model.step` | `occt-import-js` 上游 `simple-basic-cube/cube.stp`（上游记录原始来源为 GrabCAD simple-basic-cube） | 保留上游来源归属；仅用于解析回归 |
+| `buildingSMART-ifc4-building.ifc` / `buildingSMART-ifc43-building.ifc` | `buildingSMART/Certification-datasets` revision `80d976a9b193a26a8e928c3e79bff67af1de68a8` 的公开 Simple Building 样例 | CC-BY-4.0；本地保留许可证、来源 revision 和 SHA-256 台账 |
+| `binary-*` | 项目内二进制检查器 fixture 与确定性结构生成器 | Apache-2.0；只含非执行性结构字节 |
 | `mindmap.xmind` | 项目内使用 `@ljheee/xmind-parser` 生成的双 sheet XMind fixture | Apache-2.0 |
 | `flow.excalidraw` | `neo4j-labs/agent-memory` 的 `poleo-model.excalidraw` | Apache-2.0 |
 | `process.drawio` | `jgraph/drawio-diagrams` 的 `blog/data-flow.drawio` | Apache-2.0 |

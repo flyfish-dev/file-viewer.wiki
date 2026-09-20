@@ -35,11 +35,11 @@
 
 不要单独安装另一个版本的 `preset-all` 或复制工具，否则容易出现 API、Worker 和 WASM 版本不一致。
 
-## 如何确认 DOCX 0.3.28 修复已经生效
+## 如何确认 DOCX 0.3.31 修复已经生效
 
-当前 Word renderer 的主线程和离线 Worker 均使用 `@file-viewer/docx@0.3.28`。它包含日文文字、VML 文本框、Apache POI `w:hMerge`、多分节浮动图形、复杂框架和定位页面修复，并默认阻断文档中的外部资源。
+当前 Word renderer 的主线程和离线 Worker 均使用 `@file-viewer/docx@0.3.32`。它包含日文文字、VML 文本框、Apache POI `w:hMerge`、多分节浮动图形、复杂框架、定位页面、修订、段落标记和软换行修复，并默认阻断文档中的外部资源。
 
-升级后需要重新发布同版本 viewer assets，并在浏览器网络面板确认 `vendor/docx/docx.worker.js?file-viewer-docx=0.3.28`（可能位于自定义 `file-viewer/` 基址下）真实返回 JavaScript。不要混用旧版本 Worker；如果仍看到旧布局，请清理 CDN 或 Service Worker 缓存后重新加载文档。
+升级后需要重新发布同版本 viewer assets，并在浏览器网络面板确认 `vendor/docx/docx.worker.js?file-viewer-docx=0.3.32`（可能位于自定义 `file-viewer/` 基址下）真实返回 JavaScript。不要混用旧版本 Worker；如果仍看到旧布局，请清理 CDN 或 Service Worker 缓存后重新加载文档。
 
 ## npm 11 安装时报 `Cannot read properties of null (reading 'matches')`
 
@@ -152,7 +152,7 @@ const file = new File([blobOrBuffer], 'report.xlsx')
 
 3D 模型走 `@file-viewer/renderer-3d` 按需渲染，当前支持 `glb`、`gltf`、`obj`、`stl`、`ply`、`fbx`、`dae`、`3ds`、`3mf`、`amf`、`usd`、`usda`、`usdc`、`usdz`、`kmz`、`pcd`、`wrl`、`vrml`、`xyz`、`vtk`、`vtp`。如果模型依赖外部贴图、材质或 `.bin`，远程 URL 预览会按原文件目录继续加载；本地上传建议优先使用单文件 `.glb`。
 
-`step` / `stp`、`iges` / `igs` 和 `brep` 已经可以直接预览：文件在本地 OCCT Worker/WASM 中解析，生成真实网格后支持轨道控制、适配视图和统一缩放，不需要私有服务端转换。私有化部署需保留 `wasm/model/occt-worker.js`、`wasm/model/occt-import-js.js` 和 `wasm/model/occt-import-js.wasm`；子路径可用 `options.model.workerUrl`、`options.model.runtimeUrl`、`options.model.wasmUrl` 覆盖。`ifc` 与 `3dm` 当前仍只提供签名识别和专业内核接入说明。
+`step` / `stp`、`iges` / `igs` 和 `brep` 已经可以直接预览：文件在本地 OCCT Worker/WASM 中解析，生成真实网格后支持轨道控制、适配视图和统一缩放，不需要私有服务端转换。私有化部署需保留 `wasm/model/occt-worker.js`、`wasm/model/occt-import-js.js` 和 `wasm/model/occt-import-js.wasm`；子路径可用 `options.model.workerUrl`、`options.model.runtimeUrl`、`options.model.wasmUrl` 覆盖。IFC 需要显式安装并注册实验性的 `@file-viewer/renderer-3d/ifc`，再自托管匹配的 That Open / `web-ifc` Worker、WASM 和许可证资产；它不进入默认 preset 或 Full 包。`3dm` 仍只提供签名识别和专业内核接入说明。
 
 ## Excalidraw 和 draw.io 是怎么预览的
 

@@ -30,6 +30,35 @@ The historical package name remains synchronized for compatibility:
 npm install @flyfish-group/file-viewer-web
 ```
 
+## RequireJS (AMD)
+
+From 3.0.3, Web and Web Full include a separate `.amd.js` entry. Deploy the complete
+`@file-viewer/web-full/dist/` directory to your own `/file-viewer/` path, alongside
+your locally hosted RequireJS. No bundler, `shim`, remote CDN, or global `define`
+override is needed:
+
+```html
+<div id="viewer" style="height:720px"></div>
+<script src="/vendor/require.js"></script>
+<script>
+  require.config({
+    paths: { viewer: '/file-viewer/flyfish-file-viewer-web-full.amd' }
+  });
+  require(['viewer'], function (viewer) {
+    viewer.mountViewer(document.getElementById('viewer'), {
+      url: '/files/report.pdf',
+      options: { theme: 'light' }
+    });
+  });
+</script>
+```
+
+Leave `.js` off RequireJS `paths`. Module aliases are your choice. Keep `renderers/`,
+`vendor/`, and `wasm/` next to the entry: they load lazily from that directory, also
+under a deployment subpath. The light `flyfish-file-viewer-web.amd.js` exports the
+same shell API but does not include Full renderers. Existing `.iife.js` script-tag
+and ESM entries are unchanged; do not load an IIFE as an AMD module.
+
 ## Web Component
 
 ```html
@@ -120,6 +149,42 @@ Use `formats`, `renderers`, `scan:true`, `inject:false`, or `chunkStrategy:'rend
 
 ## Imperative Mount
 
+### Angular With A Deployment Subpath
+
+Use the same Web API from `ngAfterViewInit`, and call `controller.destroy()` in
+`ngOnDestroy`. Angular's application builder does not reliably emit Worker files
+referenced by dependency JavaScript. With light packages, install
+`file-viewer-copy-assets` as a development dependency at the same version as the
+viewer packages. Full packages already include this CLI. Copy the installed
+resources before `ng build`:
+
+```bash
+npx --yes file-viewer-copy-assets public/file-viewer
+```
+
+Keep the generated `flyfish-viewer-assets.json` with those files. Include the
+`public` directory in the build's existing asset configuration, for example:
+
+```json
+{
+  "baseHref": "/ui/",
+  "assets": [{ "glob": "**/*", "input": "public", "output": "/" }]
+}
+```
+
+PPTX discovers its copied Worker relative to the application base, including
+`/ui/file-viewer/vendor/pptx/pptx.worker.js`; no `deployUrl`, optimizer exclusion,
+application alias or custom Worker factory is needed. An explicit
+`presentation.workerUrl` still takes precedence. A missing manifest is a broken
+asset deployment, not a supported Angular fallback; the renderer reports it
+instead of requesting a guessed `/ui/worker/pptx.worker.js` path.
+
+The maintained example is `apps/component-demo/test/angular-pptx`. Its browser
+regression cold-installs packages and checks real slides and Worker MIME in
+development and production; it does not replace Worker with a recorder.
+
+### Mount And Clean Up
+
 ```ts
 import { mountViewer } from '@file-viewer/web'
 import officePreset from '@file-viewer/preset-office'
@@ -140,6 +205,10 @@ const controller = mountViewer(document.getElementById('viewer')!, {
 
 controller.reload()
 ```
+
+Use `controller.update(options)` to change the source or runtime options. When
+the source input is unchanged, it keeps the current document mounted; call
+`controller.reload()` when a fresh render is explicitly required.
 
 With the full package, imperative code does not need to import a preset:
 

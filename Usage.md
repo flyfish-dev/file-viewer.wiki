@@ -237,7 +237,7 @@ const options = {
 | `fit` | 显式内容适配策略。未传时保持各 renderer 历史首屏行为；传字符串时支持 `'auto'`、`'contain'`、`'cover'`、`'width'`、`'height'`、`'actual'`、`'scale-down'`，传对象时可配置 `{ mode, resize, padding, minScale, maxScale }`。`resize` 默认 `'until-interaction'`：首屏和容器变化自动适配，用户手动缩放、平移或调用 `applyViewState()` 后停止覆盖；`'always'` 会持续跟随容器，`'initial'` 只做首屏。自定义工具栏可调用 `fitToView('width')` 主动重新适配 |
 | `watermark` | `true`、文字配置或图片配置；支持 `text`、`image`、`opacity`、`rotate`、`gapX/gapY`、`width/height`、字体和颜色 |
 | `search` | `true`、`false` 或对象；控制搜索能力。对象支持 `caseSensitive`、`wholeWord`、`maxMatches`、`debounce`、`className` 和 `activeClassName`。Word、Markdown、代码等文本类格式使用通用 DOM 高亮，PDF 等特殊格式可以走渲染器原生搜索提供器，避免污染文本层或 canvas |
-| `text` | `toolbar: false` 可隐藏 renderer 内部的文件类型、索引状态和行数元信息栏，不影响 Viewer 全局操作工具栏。普通文本/代码用 `lineNumbers: true` 开启不干扰复制、搜索和无障碍朗读的行号栏。文本和代码超过 `virtualizeAboveBytes`（默认 512 KiB）后使用有界虚拟行；Markdown 默认保持排版阅读视图，只有显式设置 `markdownVirtualizeAboveBytes` 时才会在超限后切换为有界源码视图。`maxRenderedLineBytes` 和 `virtualOverscanLines` 控制挂载量，全文搜索仍覆盖完整源文件 |
+| `text` | `toolbar: false` 可隐藏 renderer 内部元信息栏，`lineNumbers: true` 开启不干扰复制的行号。`wrapLongLines: true` 只做视觉换行，不改变源码字节，并同样作用于有界大文本视图。`prettyPrint: true` 会为支持的结构化文本按需加载 Prettier，将格式化结果作为显示副本；工具栏徽标与切换按钮明确区分格式化预览和原始源码。`prettyPrintMaxBytes` 仅限制格式化，默认继承 `virtualizeAboveBytes`（未配置时 512 KiB）；超限、语法错误或不支持的输入无错误回退，继续由既有普通/虚拟 renderer 展示。Markdown 默认保持排版阅读视图，仅在需要超大源码检查时设置 `markdownVirtualizeAboveBytes`。历史 `*-full` 的 script 标签 IIFE 资源不打包 Prettier，该路径下 `prettyPrint` 回退原始源码。 |
 | `ai` | AI 友好结构配置；预览器不绑定云端模型，只提供 `getDocumentTextChunks()` 所需的文本切片、行号、页码、锚点和 label 上下文，业务侧可用于向量化、溯源、来源定位、召回高亮和审计 |
 | `archive.workerUrl` | 自定义 libarchive.js Worker 地址。一般不需要配置；预览器会优先尝试当前部署 base 下的 `vendor/libarchive/worker-bundle.js`，失败后自动回退到 ZIP/TAR/GZIP 兼容模式 |
 | `archive.wasmUrl` | 静态 Worker 需要从非同目录加载 libarchive WASM 时使用。只有需要指向自托管目录或自定义 wasm 位置时才配置 |
@@ -251,16 +251,17 @@ const options = {
 | `docx.workerJsZipUrl` | 自定义 DOCX Worker 内加载的 JSZip 地址，默认尝试当前部署 base 下的 `vendor/docx/jszip.min.js` |
 | `docx.darkMode` | 是否强制 DOCX 使用暗黑渲染。默认不传，由 `options.theme` 决定：`dark` 开启、`light` 关闭、`system` 跟随浏览器系统主题 |
 | `docx.progressive` | 是否启用异步分批渲染，默认按批次让出主线程，提升大文档首屏和滚动响应 |
-| `docx.visualPagination` | 是否启用页式预览和预览层兜底分页，默认 `false`。默认 DOCX 使用连续流式阅读，避免复杂目录、表格和长段落被分页拆坏；只有业务明确需要页式效果时再设为 `true` |
+| `docx.visualPagination` | 是否启用固定页高和预览层测量分页，默认 `false`。默认流式阅读保留作者插入的分页符和分节边界，但不按页高自动拆分长表格、目录或段落；需要自动分页时再设为 `true` |
 | `docx.workerTimeout` | DOCX Worker 超时时间，默认 5000ms，静态资源路径、MIME、CSP 或 WebView 不兼容时会更快回退 |
 | `spreadsheet.worker` | 是否启用表格静态 Worker。默认 `auto`：文件体积达到 `spreadsheet.workerAutoThreshold` 时自动尝试 Worker，小文件继续主线程兼容路径；显式设为 `true` / `false` 时按业务配置执行 |
 | `spreadsheet.workerAutoThreshold` | `worker: 'auto'` 时的大文件阈值，单位字节，默认 1MB。需要更激进优化可调低；WebView、CSP 或静态资源不稳定环境可调高或设 `worker: false` |
 | `spreadsheet.workerUrl` | 自定义 Excel/XLSX Worker 地址，默认尝试当前部署 base 下的 `vendor/xlsx/sheet.worker.js` |
 | `spreadsheet.textEncoding` | CSV / TSV 文本编码，默认 `auto`：优先 UTF-8 BOM 和严格 UTF-8，否则使用浏览器 GB18030 解码（同时覆盖 GBK）；也可显式指定 `utf-8`、`gbk` 或 `gb18030` |
 | `spreadsheet.resizableColumns` | 是否允许用户在 Excel / CSV / ODS 等表格预览中拖拽表头边界调整列宽，默认 `false` 以保持历史兼容；Demo 默认开启，便于查看被截断的长文本 |
-| `presentation.workerUrl` | 自定义 `@file-viewer/pptx` Worker 地址。默认由 `@file-viewer/renderer-presentation` 按需创建模块 Worker；内网静态目录、严格 CSP 或自托管 CDN 改写资源路径时可显式传入绝对 URL |
+| `presentation.workerUrl` | 自定义 `@file-viewer/pptx` Worker 地址，显式配置优先。未配置时先识别打包器已输出或应用资产基址下的标准复制清单；未知路径不会猜测应用相对 URL。Angular 子路径部署应使用标准 `file-viewer-copy-assets`，参见 [Web 接入](Vanilla-JS) |
+| `cad.showImageExport` | 是否显示 CAD 渲染器内的 PNG/JPEG 按钮，默认 `true`。隐藏它们不影响共享工具栏的原文件下载；操作仍同时受下载和 HTML 导出权限约束 |
 | `presentation.workerType` | PPTX Worker 类型，通常保持默认 `module`；只有旧 WebView、特殊 CSP 或构建系统要求 classic Worker 时再覆盖 |
-| `presentation.pptModuleUrl` / `presentation.pptWorkerUrl` / `presentation.pptWasmUrl` / `presentation.pptFontUrl` | PowerPoint 97–2003 `.ppt` 0.3.3 的 ESM、Worker、WASM 和 CJK 字体高级路径覆盖；Demo、Vite/full、copy-assets 与 CDN/IIFE 的标准布局无需配置 |
+| `presentation.pptModuleUrl` / `presentation.pptWorkerUrl` / `presentation.pptWasmUrl` / `presentation.pptFontUrl` | PowerPoint 97–2003 `.ppt` 0.3.4 的 ESM、Worker、WASM 和 CJK 字体高级路径覆盖；Demo、Vite/full、copy-assets 与 CDN/IIFE 的标准布局无需配置 |
 | `presentation.pptWorker` / `presentation.pptCache` | 控制二进制 PPT 的 Worker 模式和有界 IndexedDB 帧缓存；默认均自动启用可用能力 |
 | `pdf.streaming` | PDF URL 渐进读取策略，默认 `same-origin`；设为 `true` 时跨域也尝试 URL 直连读取，设为 `false` 时完全回到 Blob 下载后预览 |
 | `pdf.toolbar` | 是否显示 PDF 渲染器自己的页码、缩放和旋转工具栏。独立预览建议显示；左右文档比对等紧凑场景可设为 `false`，让 PDF 与其他格式的正文区域对齐 |
@@ -283,6 +284,7 @@ const options = {
 | `model.workerUrl` / `model.runtimeUrl` / `model.wasmUrl` | STEP/STP、IGES/IGS、BREP 的本地 OCCT 资源地址，默认依次使用 `wasm/model/occt-worker.js`、`wasm/model/occt-import-js.js`、`wasm/model/occt-import-js.wasm`；子路径、独立资产域名或严格 CSP 部署时可传最终绝对 URL |
 | `model.useWorker` / `model.workerTimeoutMs` | OCCT 默认在一次性 Worker 中解析，超时默认 120000ms。只有 Worker 确实不可用时才建议设 `useWorker: false`，否则大模型解析会占用主线程 |
 | `model.linearUnit` / `model.linearDeflectionType` / `model.linearDeflection` / `model.angularDeflection` | 控制 OCCT 导入单位和三角化精度；没有明确业务要求时保留内核默认值，避免过细网格放大解析时间和内存占用 |
+| `binary.maxFileBytes` / `binary.maxParseMilliseconds` / `binary.maxStructureNodes` / `binary.maxStructureDepth` / `binary.maxStringBytes` | 限制显式二进制检查器的 Worker 输入、解析时间、结构树复杂度与解码字符串。默认分别是 16 MiB、5 秒、512 个节点、16 层和 4 KiB。 |
 
 ## preset 与 renderer 装配矩阵
 
@@ -293,7 +295,7 @@ const options = {
 | `@file-viewer/preset-lite` | `renderer-text`、`renderer-image`、`renderer-media` | Markdown、代码、文本、图片、音频、视频、HLS、HEIC | 工单、IM、轻附件、移动端首屏优先 |
 | `@file-viewer/preset-office` | `renderer-pdf`、`renderer-word`、`renderer-spreadsheet`、`renderer-presentation`、`renderer-ofd` | PDF、DOC/DOCX/DOT、RTF、ODT、XLS/XLSX/ODS、PPT/PPTX、OFD | OA、合同、知识库、审批、档案 |
 | `@file-viewer/preset-engineering` | `renderer-cad`、`renderer-3d`、`renderer-drawing`、`renderer-mindmap`、`renderer-geo`、`renderer-typst`、`renderer-archive`、`renderer-data`、`renderer-eda` | DWG/DXF/DWF、3D、draw.io、Excalidraw、Mermaid、PlantUML、XMind、GeoJSON/KML/GPX/SHP、Typst、压缩包、PSD/SQLite/Parquet、OLB/DRA/GDS/OASIS | 工程图纸、研发附件、设计资产、压缩包归档 |
-| `@file-viewer/preset-all` | 上述全部 renderer，并保留 core 原生低成本链路 | 官方 Demo 完整格式矩阵 | 全格式附件中心、验收环境、演示站 |
+| `@file-viewer/preset-all` | 已发布的标准 renderer 集合，并保留 core 原生低成本链路 | 标准格式矩阵 | 不需要显式专业能力的附件中心、验收环境、演示站 |
 
 单 renderer 适合极小集成。每个 renderer 都可以直接传入 `options.renderers`：
 
@@ -305,7 +307,7 @@ const options = {
 | `@file-viewer/renderer-presentation` | `presentationRenderer` | 二进制 PPT 按需使用 `@file-viewer/ppt`；PPTX/PPTM/POTX/POTM/PPSX/PPSM 按需使用 `@file-viewer/pptx` |
 | `@file-viewer/renderer-ofd` | `ofdRenderer` | OFD |
 | `@file-viewer/renderer-cad` | `cadRenderer` | DWG/DXF/DWF/DWFx/XPS 等 CAD |
-| `@file-viewer/renderer-3d` | `modelRenderer` | GLB/GLTF/OBJ/STL/PLY/FBX/DAE/USD 等模型；STEP/STP、IGES/IGS、BREP 本地 OCCT 预览；IFC/3DM 几何签名与接入提示 |
+| `@file-viewer/renderer-3d` | `modelRenderer` | GLB/GLTF/OBJ/STL/PLY/FBX/DAE/USD 等模型；STEP/STP、IGES/IGS、BREP 本地 OCCT 预览；显式 `@file-viewer/renderer-3d/ifc` 子路径可追加实验性本地 IFC 预览，3DM 仍为几何签名与接入提示 |
 | `@file-viewer/renderer-drawing` | `drawingRenderer` | draw.io、Excalidraw、Mermaid、PlantUML |
 | `@file-viewer/renderer-mindmap` | `mindmapRenderer` | XMind |
 | `@file-viewer/renderer-geo` | `geoRenderer` | GeoJSON、KML、GPX、SHP |
@@ -317,7 +319,10 @@ const options = {
 | `@file-viewer/renderer-image` | `imageRenderer` | 图片、HEIC/HEIF 等图片链路 |
 | `@file-viewer/renderer-media` | `mediaRenderer` | 音频、视频、HLS、MIDI 摘要 |
 | `@file-viewer/renderer-data` | `dataRenderer` | PSD、字体、SQLite、Parquet、Avro、WASM、WebArchive、AI/EPS 摘要 |
+| `@file-viewer/renderer-binary` | `binaryRenderer` | 显式 `.bin`、`.hex`、ELF、PE/COFF、Mach-O、Java class 字节检查；没有 MIME 通配，也不覆盖专用路由 |
 | `@file-viewer/renderer-eda` | `edaRenderer` | OLB、DRA、GDS、OAS/OASIS |
+
+`@file-viewer/renderer-binary` 有意不属于 `preset-all`、任何 Full 包或 Vue 2 依赖闭包。二进制专用界面可用 `rendererMode: 'replace'` 注册它；与业务 preset 组合时使用 `extend`。它的模块 Worker 默认限制为 16 MiB、5 秒、512 个节点、16 层和单个解码字符串 4 KiB；未匹配结构时展示原始字节，不会声明 `application/octet-stream`。
 
 `@file-viewer/eda-layout`、`@file-viewer/eda-orcad`、`@file-viewer/geometry-engine` 和 `@file-viewer/pptx` 是 renderer 内部可复用引擎包。它们可以单独用于高级二开，但常规预览集成应优先安装对应 renderer 或 preset。
 
@@ -405,6 +410,8 @@ const options = {
 如果外层只是隐藏组件，例如 `v-show`、未开启 `destroy-on-close` 的弹窗或 KeepAlive 场景，组件不会自动释放当前文档，这通常用于保留阅读状态。确实需要主动释放时，可以调用组件 ref 或 controller 上的 `destroy()`；销毁后再继续预览，建议重新创建组件实例或重新挂载 controller。
 
 未显式传 `options.fit` 时，首屏继续沿用各 renderer 的历史默认策略，因此 PDF 仍默认适配宽度，图片仍默认 scale-down，表格和代码保持可读优先。传入 `fit` 后，core 会统一编排 renderer 自己的 zoom / view provider，不在宿主外层套 CSS `transform`。PDF、Word/DOCX、图片等 renderer 会在页面加载、显式 fit、图片 natural size 读取、容器 resize 或内部重排完成后重新上报真实 `scale` / `label`；内置工具栏和 `getOperationAvailability()` 会同步更新 `zoomIn`、`zoomOut`、`zoomReset` 是否可用。自定义工具栏不要把首屏状态写死成 `100%`，应以 `zoom-change`、`fit-change` 或 `getZoomState()` 的值为准。
+
+比例的基准由 renderer 的坐标系决定。Word/DOCX 的 `100%` 是文档页面的原始 CSS 尺寸，`120%` 表示页面布局宽度乘以 `1.2`，不是“当前适宽结果再放大 20%”；所以移动端首屏适宽可能低于 `100%`。CAD 没有可通用解释的 CSS 物理原尺寸，它的 `100%` 表示最近一次“适配”相机视图，后续按钮、滚轮或双指缩放显示相对该视图的倍率。业务不要把不同格式的百分比换算成纸张物理比例。
 
 自定义工具栏不要在预览器外层套 `transform: scale()`。这会破坏虚拟表格、canvas、PDF 文本层或 CAD 交互坐标。请通过组件 ref 调用标准缩放 API：
 
@@ -573,6 +580,10 @@ Vanilla JS / Pure Web、React、jQuery 和 Svelte 接入时，搜索和定位仍
       workerJsZipUrl: '/file-viewer/vendor/docx/jszip.min.js',
       // 默认启用异步分批渲染，提升大文档可读性和响应速度。
       progressive: true,
+      // DOC/DOCX 默认保留文字修订：插入显示下划线，删除显示删除线。
+      // final 显示修订后的正文；original 显示修订前的正文，不修改原文件。
+      // 包含制表符、软换行和段落标记；移除段落标记只合并同一文本流/单元格。
+      reviewMode: 'all',
       // 默认跟随 options.theme；业务需要固定效果时可显式传 true / false。
       // darkMode: true,
       // 默认 false，使用连续流式阅读；只有明确需要页式预览时再开启。
@@ -599,6 +610,7 @@ Vanilla JS / Pure Web、React、jQuery 和 Svelte 接入时，搜索和定位仍
 - Word 打印和导出会清理预览阶段的缩放、绝对定位、滚动容器和 Demo 全局布局样式，把 `.docx` / `.doc` 还原成完整白色文档内容，避免只打印当前视口或第一页。
 - 图片、Markdown、代码、PPTX、OFD、CAD、绘图、XMind、UMD、OLB/DRA/GDS/OASIS 等可以稳定克隆当前渲染结果的格式会保留打印按钮；Excel 当前使用 `styled-exceljs` + `e-virt-table` 虚拟渲染，完整工作表不会一次性存在于 DOM 中，因此表格、压缩包、邮件、EPUB、音视频、3D / 模型等更适合交互查看或原文件下载的格式会隐藏打印按钮。
 - 导出 HTML 会尽量克隆当前渲染结果，并把 canvas 转成图片，保证图纸、绘图、文档和代码在离线 HTML 中仍有可读内容。
+- CAD 会先重新绘制，再捕获当前相机视图 / 当前原生 DWF 页，合成 WebGL 线条和文字覆盖层。原色默认深色背景和自适应对比度，黑白模式默认白纸黑线，显式背景配置优先。原生 PNG/JPEG 下载保留文本/图片水印，经过所属组件的下载钩子，并同时要求下载与 HTML 导出权限；`cad.showImageExport: false` 可隐藏按钮。HTML 内嵌 PNG，打印可另存为 PDF；需要整图时先点击“适配”。这不是多图纸矢量 PDF 转换器。
 - DOCX 等预览链路若使用会话级 `blob:` 图片地址，导出/打印时会自动内联为 `data:` URL，避免下载后的 HTML 或打印窗口出现图片空白。
 - 水印会同时参与预览、打印和 HTML 导出。文字水印适合内部资料、审批流和归档场景；图片水印适合品牌 Logo 或业务系统标识。
 
@@ -655,7 +667,7 @@ async function useLocal(blob: Blob) {
 
 `.olb` 与 `.dra` 使用 `@file-viewer/renderer-eda` + `cfb` 做 OrCAD / Allegro 常见复合文档结构预览。标准 `.gds` 会读取 GDSII 记录流，提取库名、structure、boundary、path、文本和引用，并生成可滚动 SVG 版图预览；项目内可读 `.oas` / `.oasis` 文本夹具会输出 SVG 版图，真实 SEMI 二进制 OASIS 当前做安全结构索引、可读字符串和诊断信息。EDA 链路适合附件初筛和内容确认，不替代专业 EDA 软件里的封装编辑、版图编辑、DRC/LVS、规则校核和电气验证；完整 OASIS / Cadence 几何预览后续更适合拆成独立 WASM 按需包持续维护。
 
-3D 模型使用 `@file-viewer/renderer-3d` + Three.js loaders，支持 `glb/gltf/obj/stl/ply/fbx/dae/3ds/3mf/amf/usd/usda/usdc/usdz/kmz/pcd/wrl/vrml/xyz/vtk/vtp`。如果模型有外部贴图、材质或 `.bin`，远程 `url` 预览会按原始文件目录继续加载；本地上传时更推荐使用单文件 `.glb`。`step/stp`、`iges/igs` 和 `brep` 已通过 `@file-viewer/geometry-engine` 接入浏览器本地 OpenCascade Worker/WASM，解析后直接构建 Three.js 装配层级和网格，并复用全局统一缩放。默认离线资产位于 `wasm/model/`；子路径或独立资产域名可通过 `options.model.workerUrl`、`options.model.runtimeUrl`、`options.model.wasmUrl` 覆盖。`ifc` 与 `3dm` 当前仍做签名识别和接入提示，后续分别沿 `web-ifc` / That Open 与 `rhino3dm` 路线实现。
+3D 模型使用 `@file-viewer/renderer-3d` + Three.js loaders，支持 `glb/gltf/obj/stl/ply/fbx/dae/3ds/3mf/amf/usd/usda/usdc/usdz/kmz/pcd/wrl/vrml/xyz/vtk/vtp`。如果模型有外部贴图、材质或 `.bin`，远程 `url` 预览会按原始文件目录继续加载；本地上传时更推荐使用单文件 `.glb`。`step/stp`、`iges/igs` 和 `brep` 已通过 `@file-viewer/geometry-engine` 接入浏览器本地 OpenCascade Worker/WASM，解析后直接构建 Three.js 装配层级和网格，并复用全局统一缩放。默认离线资产位于 `wasm/model/`；子路径或独立资产域名可通过 `options.model.workerUrl`、`options.model.runtimeUrl`、`options.model.wasmUrl` 覆盖。需要 IFC 可视预览时，显式安装并注册 `@file-viewer/renderer-3d/ifc`，再自托管匹配的 That Open / `web-ifc` Worker、WASM 和许可证资产；官方 Demo 已验证 IFC4、IFC4.3、适配视图、选择与属性面板。该实验性路径不进入默认 preset、Full 包或 core，3DM 仍只提供签名识别和专业内核接入说明。
 
 ### 地理数据怎么接
 
@@ -721,4 +733,4 @@ const options = {
 
 ### `html` 会被当网页渲染吗
 
-不会。`html` 在当前版本属于代码/文本类型，会按源码内容高亮显示，而不是作为真正网页执行。这一层策略更安全，也更适合做代码、模板和片段查看。
+支持「页面预览」和「HTML 源码」切换，默认显示页面。传入 `options.text.htmlView: 'source'` 可以默认查看源码。页面预览保留内联样式和内嵌图片，在独立沙箱中展示静态内容，不执行脚本、提交表单、跳转外链或加载外部资源；它不是用于运行完整网站的浏览器。源码视图保留原文并支持现有的高亮、格式化和大文本虚拟化。
