@@ -11,11 +11,31 @@
 
 ## 安装依赖
 
+使用 Node.js 24（与 `.nvmrc`、CI 保持一致），pnpm 使用根 `package.json` 的 `packageManager` 声明的
+确切版本。使用 nvm 时可运行 `nvm use`；其他版本管理器直接选择 Node 24。Windows 可使用 PowerShell
+或常用终端，下列 pnpm 命令跨平台通用。不要用其他包管理器重新生成 lockfile。
+
 ```bash
-pnpm install
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
 ```
 
 ## 常用命令
+
+普通贡献只需运行受改动影响的检查，无需执行整套维护者发版流程，也不需要 registry、部署或私有仓库凭据。
+先看[国际协作指南](collaboration.md)中的包归属和评审流程；语言贡献另见[翻译指南](translations.md)。
+
+例如首次聚焦的源码改动可以运行：
+
+```bash
+pnpm --filter @file-viewer/core build
+pnpm exec vitest run test/core-options.spec.ts
+pnpm verify:github-governance
+```
+
+以目标包自己的 `package.json` 为准选择构建、类型检查命令。找不到工作区包声明时，先构建该依赖，不要
+添加类型忽略。pnpm 的 `<package>...` 过滤器表示同时包含依赖。样例、截图要求见仓库 `CONTRIBUTING.md`。
 
 | 命令 | 作用 |
 | --- | --- |
@@ -31,7 +51,7 @@ pnpm install
 | `pnpm verify:browser-smoke` | 构建主 Demo 和 组件 Demo，并统一跑主 Demo、文档比对、React/Web/Vue3/jQuery/Svelte 和 script tag IIFE 浏览器 smoke |
 | `pnpm verify:branch-roles` | 校验 `origin` 私有 Gitea 聚合仓、main/v2/v3 分支职责、core 公开策略、标准组件包公开仓库和公开仓库策略 |
 | `pnpm verify:core-api` | 校验 `@file-viewer/core` 根入口、`@file-viewer/core/headless` 契约入口、`@file-viewer/core/browser` 浏览器渲染入口、实例方法、framework-neutral 类型、ESM/声明产物元数据和纯 TS 源码边界 |
-| `pnpm verify:format-support` | 校验格式目录保持 274 个注册扩展名、224 个稳定、50 个实验、47 条预览链路、无重复扩展名归属，并确认生成表、README / 文档站 / 组件 README 口径一致 |
+| `pnpm verify:format-support` | 对照格式目录校验扩展名、稳定与实验状态、预览链路、无重复归属，并确认生成表、README、文档站与组件说明一致 |
 | `pnpm verify:ecosystem-readmes` | 校验根 README / README.zh-CN.md / README.en.md 的公开生态索引、官方文档/Demo、GitHub/Gitee 组件仓库、入口格式、历史兼容包、core 公开仓和格式数量口径 |
 | `pnpm verify:compatibility-api` | 校验历史兼容包的运行门面边界: React 兼容包转发到标准 React 组件包，纯 Web 兼容包转发到标准 web 组件包，scoped Vue3 根包只保留 core 类型门面、登记过的 alias 和受控公共类型出口，`file-viewer3` 保持薄 alias |
 | `pnpm verify:compatibility-readmes` | 校验历史兼容包 README / README.en.md 明确推荐迁移到对应 `@file-viewer/*` 标准包名 |

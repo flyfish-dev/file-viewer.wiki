@@ -87,6 +87,8 @@ const options = {
 
 安装的匹配版本解码资产、Worker、WASM 和许可证均部署在本地。检测规则、Range/CORS、3TZ 边界和样例说明见 [Geo3D 指南](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/3d/GEO3D.md)。
 
+对于无法解析源 CRS 的原始 LAS/LAZ，可在数据提供者已确认坐标系后，显式设置 `giro3d.sources.las.sourceCrs`，例如 `'EPSG:32632'`；示例代码必须换成文件实际的 CRS。未内置的坐标系可提供 `{ id, definition }` 离线 WKT/PROJ 定义。默认不根据 citation 自由文本猜测坐标系；与文件 GeoKey/WKT 冲突时拒绝，已解析的文件定义保持权威，标识符必须精确一致。场景 CRS 也须与源 CRS 一致，点云不会自动重投影。详见上述指南。
+
 从 3.1.2 起，[BPMN 流程图](/zh/guide/bpmn) 和 [XML 校验与转换配置](/zh/guide/xml-profiles) 可显式启用，但不会随 Full 包自动开启。
 
 Adobe 设计、DICOM、数字签名检查与二进制检查器都是显式可选能力，不属于八个已发布 `@file-viewer/*-full` 包或冻结的 `@file-viewer/preset-all` 兼容基线。这样普通升级不会额外引入专业 Worker/WASM、医学影像、密码学或二进制分析依赖，也不会改变 Full 包已经发布的能力边界。

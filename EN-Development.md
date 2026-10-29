@@ -6,8 +6,16 @@
 
 ## Install
 
+Use Node.js 24 (the `.nvmrc` and CI baseline) and the exact pnpm version in the root
+`packageManager` field. With nvm, run `nvm use`; other version managers can select Node 24 directly.
+On Windows, use PowerShell or your normal terminal. The pnpm commands below work across platforms.
+If pnpm is not installed, install the version declared by this checkout; do not regenerate the
+lockfile with a different package manager.
+
 ```bash
-pnpm install
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
 ```
 
 ## Common Commands
@@ -20,11 +28,30 @@ pnpm install
 | `pnpm build-only` | Build the main demo |
 | `pnpm docs:build` | Build documentation |
 | `pnpm site:build` | Build the official site |
-| `pnpm verify:format-support` | Verify 274 registered extensions (224 stable, 50 experimental) and 47 renderer pipelines stay documented |
+| `pnpm verify:format-support` | Verify the registered extensions and renderer pipelines against the format catalog |
 | `pnpm verify:renderer-assets` | Verify runtime assets are included in renderer packages and web builds |
 | `pnpm verify:browser-smoke` | Run demo and component browser smoke tests |
 
 ## Release Gate
+
+Ordinary contributions need the checks affected by the change, rather than a full release rehearsal.
+See [collaboration](collaboration.md) for the package map and review process, and
+[translations](translations.md) for language changes. Public contributors do not need registry,
+deployment, private-repository, or customer-file access.
+
+For an initial focused source change:
+
+```bash
+pnpm --filter @file-viewer/core build
+pnpm exec vitest run test/core-options.spec.ts
+pnpm verify:github-governance
+```
+
+Use the target package's own `package.json` for its build and type-check commands. A missing
+workspace declaration often means its dependency has not been built yet; build that dependency
+instead of adding a type suppression. In pnpm filters, `<package>...` includes dependencies.
+The [contribution guide](https://github.com/flyfish-dev/file-viewer/blob/main/CONTRIBUTING.md)
+defines fixture and screenshot requirements.
 
 Before publishing packages or deploying production, run the focused checks for the area you changed. Renderer and asset changes should at least pass:
 

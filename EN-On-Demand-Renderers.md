@@ -78,6 +78,8 @@ Adobe design, DICOM, digital-signature inspection, and binary inspection are exp
 
 DICOM installations, including CLI `--profile full`, need the application's root dependency overrides and Node.js requirements described in the packaged [DICOM installation policy](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/dicom/README.en.md#application-installation-policy). The default dependency graph still has audit findings; the workspace policy is not inherited by consumers. Qualify the resulting application and browser behavior before deployment.
 
+For raw LAS/LAZ whose CRS cannot be resolved, `createGeo3dRenderer({ giro3d: { sources: { las: { sourceCrs: 'EPSG:32632' } } } })` can supply a source CRS verified by the data owner. Replace that example with the dataset's actual CRS. Definitions stay offline; conflicting file CRS metadata and mismatched scene CRS are rejected. Citation text is never guessed. See the packaged [Geo3D guide](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/3d/GEO3D.md#usage) for offline WKT definitions and limits.
+
 ### I already use a Full package. How do I enable an optional renderer?
 
 The same rule applies to `@file-viewer/web-full`, `@file-viewer/vue3-full`, `@file-viewer/vue2.7-full`, `@file-viewer/vue2.6-full`, `@file-viewer/react-full`, `@file-viewer/react-legacy-full`, `@file-viewer/jquery-full`, and `@file-viewer/svelte-full`.
