@@ -70,11 +70,7 @@ pnpm install
 
 For offline tgz installs, the top-level tgz still needs all runtime dependencies to resolve from npm, a private registry, or sibling local tarballs. In intranet environments, publish the same-version `@file-viewer/vue3`, the selected preset, its renderer packages, and `@file-viewer/core` to a private registry, or declare the local tgz dependency closure together.
 
-Release verification includes:
-
-```bash
-pnpm verify:npm-install-smoke
-```
+After reinstalling, run your application's build to check its dependency graph. The repository's [cold-consumer workflow](https://github.com/flyfish-dev/file-viewer/blob/main/.github/workflows/public-ci.yml) tests the fixed release archives separately.
 
 ## Can I deploy without public CDNs?
 

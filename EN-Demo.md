@@ -33,7 +33,7 @@
 | PDF | Page thumbnails, outline tree, floating toolbar, fit-to-width, search highlights, and side panel toggling |
 | Word | Stream-style document reading, correct text flow, printing without clipped first-page-only output |
 | Spreadsheet | Sheet tabs remain readable on desktop and mobile; optional column resize can be enabled |
-| Image | Open `multipage-ccitt-g4.tif` to verify two TIFF pages, group zoom/rotation/fit, page state, and double-click or keyboard lightbox access. Set `image.handTool: true` to enable mouse drag panning of overflowing images; it defaults to false. |
+| Image | Open `multipage-ccitt-g4.tif` to verify two TIFF pages, group zoom/rotation/fit, page state, and double-click or keyboard lightbox access |
 | IFC | Open either buildingSMART IFC4 fixture to verify the local Web-IFC import worker, canvas, Fit, selection, and property panel without a runtime CDN |
 | Binary inspector | Open the raw, PE, ELF, Mach-O, ZIP, WASM, PNG, and Java-class samples to verify the explicit read-only structure tree and virtualized byte rows |
 | Archive | Nested entries preview through the same renderer registry, with safe metadata filtering, cache support, optional compact `ui.density:'compact'` spacing via `?density=compact`, and `archive.entryActions.download` checks for hiding nested entry downloads independently from the viewer-level original download |
@@ -95,8 +95,9 @@ The Vite dev server serves the main demo. Open `/compare.html` on the same host 
 Use the same uploaded bytes as the report, not just a similar sample. The regression suite covers hidden XLS search matches, DOC/DOCX text revisions, and page-relative DOCX cover borders on desktop and narrow screens. It also opens real files inside a resizable Element Plus drawer from cold-installed Vue CLI and React full tarballs, without aliases or application-specific Node polyfills.
 
 ```sh
-# Source-built Demo, including native file upload and HTML page/source switching.
-pnpm verify:closed-issue-regressions
+# Build the Demo and run maintained regression tests.
+pnpm build:demo
+pnpm test
 # Against the already-built Demo: CAD pixels/print and XLS main-thread/Worker paths.
 pnpm verify:issue-245-cad-output
 pnpm verify:issue-227-cfb
@@ -129,9 +130,8 @@ After deployment, repeat the Demo checks against `https://demo.file-viewer.app` 
 The repository keeps browser smoke scripts for the demo and component packages:
 
 ```bash
-pnpm verify:demo-browser-smoke
-pnpm verify:demo-sample-click-regression
-pnpm verify:component-browser-smoke
+pnpm build:demo
+pnpm build:component-demo
 pnpm verify:browser-smoke
 ```
 

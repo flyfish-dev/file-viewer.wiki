@@ -78,7 +78,7 @@ Adobe design, DICOM, digital-signature inspection, and binary inspection are exp
 
 DICOM installations, including CLI `--profile full`, need the application's root dependency overrides and Node.js requirements described in the packaged [DICOM installation policy](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/dicom/README.en.md#application-installation-policy). The default dependency graph still has audit findings; the workspace policy is not inherited by consumers. Qualify the resulting application and browser behavior before deployment.
 
-For raw LAS/LAZ whose CRS cannot be resolved, `createGeo3dRenderer({ giro3d: { sources: { las: { sourceCrs: 'EPSG:32632' } } } })` can supply a source CRS verified by the data owner. Replace that example with the dataset's actual CRS. Definitions stay offline; conflicting file CRS metadata and mismatched scene CRS are rejected. Citation text is never guessed. See the packaged [Geo3D guide](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/3d/GEO3D.md#usage) for offline WKT definitions and limits.
+LAS/LAZ resolves numeric GeoKeys, WKT, and exact GeoASCII authority names or historical aliases using bundled offline data. With no explicit scene CRS, the viewer adopts the dataset CRS. Ambiguous citations, conflicting units and mismatched scene CRS fail explicitly. For an unrecognized declaration, `createGeo3dRenderer({ giro3d: { sources: { las: { sourceCrs: 'EPSG:32632' } } } })` accepts a source CRS verified by the data owner. See the packaged [Geo3D guide](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/3d/GEO3D.md#usage) for offline definitions and limits.
 
 ### I already use a Full package. How do I enable an optional renderer?
 
@@ -164,9 +164,9 @@ Install a single renderer when a product needs the smallest possible capability 
 | `@file-viewer/renderer-dicom` | `dicomRenderer` | Selected local DICOM Part 10 single-file and multi-frame preview in the standard Viewer entry |
 | `@file-viewer/renderer-signature` | `signatureRenderer` | Selected CMS/CAdES, timestamp, ASiC, evidence-record, JWS, and public OpenPGP inspection in the standard Viewer entry |
 
-Binary PowerPoint and OpenXML PowerPoint now have separate npm renderer packages. The compatibility aggregate keeps the existing root and subpath APIs. The packaged `.ppt` 0.3.4 runtime is zero-config in layouts that explicitly install it; for custom asset layouts, configure `presentation.pptModuleUrl` / `pptWorkerUrl` / `pptWasmUrl` / `pptFontUrl`. PPTX continues to use `presentation.workerUrl` / `workerType`.
+Binary PowerPoint and OpenXML PowerPoint have separate npm renderer packages. The compatibility aggregate keeps the existing root and subpath APIs. Office/All presets and Full packages include the compiled Apache-2.0 `@file-viewer/ppt@1.0.2` TypeScript runtime and parsing Worker. For custom asset layouts, configure `presentation.pptModuleUrl` / `pptWorkerUrl`. PPT needs no WASM or embedded fonts. PPTX continues to use `presentation.workerUrl` / `workerType`.
 
-Strict PPTX-only applications should import `pptxRenderer` from `@file-viewer/renderer-pptx`, or configure `fileViewerRenderers({ formats: ['pptx'] })`. Both paths exclude the classic `.ppt` package, font, and WASM from the install and production closure. Existing `@file-viewer/renderer-presentation/pptx` imports remain compatible. The binary-only package is `@file-viewer/renderer-ppt`.
+Strict PPTX-only applications should import `pptxRenderer` from `@file-viewer/renderer-pptx`, or configure `fileViewerRenderers({ formats: ['pptx'] })`. Both paths exclude the binary `.ppt` engine from the install and production closure. Existing `@file-viewer/renderer-presentation/pptx` imports remain compatible. The binary-only package is `@file-viewer/renderer-ppt`.
 
 | `@file-viewer/renderer-drawing` | `drawingRenderer` | draw.io, Excalidraw, Mermaid, PlantUML |
 | `@file-viewer/renderer-mindmap` | `mindmapRenderer` | XMind |
@@ -325,6 +325,13 @@ Install the optional Giro3D peer and copy its decoder assets locally with
 `file-viewer-geo3d-assets`. See
 [`GEO3D.md`](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/3d/GEO3D.md)
 for detection, range/CORS, 3TZ safety, samples and deployment details.
+
+The [Demo LAS sample](https://demo.file-viewer.app/?sample=point-cloud-citation.las)
+uses a generated point cloud with a citation-only CRS. The Demo explicitly enables
+the Geo3D plugin; recognized authority names resolve offline and use the dataset's
+native CRS without an application-supplied definition.
+
+![Generated citation-only LAS point cloud in the Demo](https://doc.file-viewer.app/_media/geo3d-citation.png)
 
 ## Optional IFC BIM viewer
 
