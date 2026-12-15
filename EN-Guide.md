@@ -7,7 +7,7 @@
 <p class="doc-lead">
   File Viewer by Flyfish is an offline-first frontend file preview system for web applications.
   It is designed for attachment centers, workflow tools, knowledge bases, support portals, and self-hosted intranet products that need broad file coverage without running a document conversion backend.
-  The canonical catalog registers 275 file extensions across 47 preview pipelines: 225 stable and 50 experimental.
+  The canonical catalog registers 306 file extensions across 47 preview pipelines: 256 stable and 50 experimental.
 </p>
 
 ## What To Read First
@@ -17,6 +17,11 @@
 | Run the viewer in a project | [Quickstart](EN-Quickstart) |
 | Pick the right npm package | [Ecosystem packages](EN-Ecosystem) |
 | Embed the official demo without npm packages | [Quickstart: Zero-dependency integration](EN-Quickstart#zero-dependency-integration-official-demo-iframe) |
+| Embed file preview in my own system (no backend) | [Embed file preview](/guide/embed-file-preview) |
+| Preview docx / xlsx / pptx / pdf in the browser | [Browser Office preview](/guide/browser-office-preview) |
+| Compare with kkFileView and server-side conversion | [kkFileView alternative](/guide/kkfileview-alternative) |
+| Preview DWG / DXF drawings in the browser | [Browser CAD preview](/guide/browser-cad-preview) |
+| Attachment preview for OA / ERP systems | [OA / ERP attachment preview](/guide/oa-erp-attachment-preview) |
 | Choose minimal imports or composed presets | [2.1.0 modular import paths](EN-Ecosystem#_2-1-0-modular-import-paths) |
 | Keep host CSS from leaking into the viewer | [Style isolation and customization](/guide/style-isolation) |
 | Check format coverage | [Supported formats](EN-Supported-Formats) |
