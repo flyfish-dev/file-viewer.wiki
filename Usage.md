@@ -253,7 +253,7 @@ const options = {
 | `docx.darkMode` | 是否强制 DOCX 使用暗黑渲染。默认不传，由 `options.theme` 决定：`dark` 开启、`light` 关闭、`system` 跟随浏览器系统主题 |
 | `docx.progressive` | 是否启用异步分批渲染，默认按批次让出主线程，提升大文档首屏和滚动响应 |
 | DOCX 批注 | 在默认的 `all` 审阅模式下，点击标记可阅读批注。`final` 和 `original` 模式隐藏批注标记。打印和 HTML 导出省略批注浮层。 |
-| `docx.visualPagination` | 是否启用固定页高和预览层测量分页，默认 `false`。默认流式阅读保留作者插入的分页符和分节边界，但不按页高自动拆分长表格、目录或段落；需要自动分页时再设为 `true` |
+| `docx.visualPagination` | 二进制 DOC / DOT 默认按纸张尺寸和实测内容高度分页，设为 `false` 时只按显式分页符拆页。DOCX 默认连续阅读，设为 `true` 可按页高拆分长段落和表格。字体差异可能影响页数。 |
 | `docx.workerTimeout` | DOCX Worker 超时时间，默认 5000ms，静态资源路径、MIME、CSP 或 WebView 不兼容时会更快回退 |
 | `spreadsheet.worker` | 是否启用表格静态 Worker。默认 `auto`：文件体积达到 `spreadsheet.workerAutoThreshold` 时自动尝试 Worker，小文件继续主线程兼容路径；显式设为 `true` / `false` 时按业务配置执行 |
 | `spreadsheet.workerAutoThreshold` | `worker: 'auto'` 时的大文件阈值，单位字节，默认 1MB。需要更激进优化可调低；WebView、CSP 或静态资源不稳定环境可调高或设 `worker: false` |
@@ -295,6 +295,10 @@ const options = {
 | `model.useWorker` / `model.workerTimeoutMs` | OCCT 默认在一次性 Worker 中解析，超时默认 120000ms。只有 Worker 确实不可用时才建议设 `useWorker: false`，否则大模型解析会占用主线程 |
 | `model.linearUnit` / `model.linearDeflectionType` / `model.linearDeflection` / `model.angularDeflection` | 控制 OCCT 导入单位和三角化精度；没有明确业务要求时保留内核默认值，避免过细网格放大解析时间和内存占用 |
 | `binary.maxFileBytes` / `binary.maxParseMilliseconds` / `binary.maxStructureNodes` / `binary.maxStructureDepth` / `binary.maxStringBytes` | 限制显式二进制检查器的 Worker 输入、解析时间、结构树复杂度与解码字符串。默认分别是 16 MiB、5 秒、512 个节点、16 层和 4 KiB。 |
+
+### 在自己的弹窗里播放幻灯片
+
+需要自定义按钮、手势或双栏对照时，用 [PPTX 独立查看器](https://github.com/flyfish-dev/file-viewer/blob/main/packages/renderers/pptx/README.zh-CN.md#把幻灯片嵌入自己的页面)。用 `PptxDocument.open` 打开一次文稿，给每个容器设好宽高，再调用 `PptxViewer.open` 并传入 `mode: 'single'`。静态封面可用 `slides: [1]` 和 `interactive: false`。双栏对照时，在 `onSlideChange` 里调用 `otherViewer.goToSlide(page)` 同步翻页，页码从 1 开始。以上参数只用于独立查看器。
 
 ## preset 与 renderer 装配矩阵
 
